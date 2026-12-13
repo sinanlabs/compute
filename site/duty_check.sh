@@ -22,5 +22,7 @@ fi
 echo "\n【部署健康】"
 /usr/bin/python3 site/health_check.py; hc=$?
 echo "health_exit=$hc"
+echo "\n【新模型没进图像视频页】（≥5 个站在卖、分类规则不认识；有就在推送里提醒 Eric 叫 Claude 处理）"
+/usr/bin/python3 -c "import json;d=json.load(open('data/audit/latest.json'));u=[x for x in d.get('unclassified_media',[]) if x['sites']>=10];print('\n'.join('  %s · %d 站' % (x['name'],x['sites']) for x in u[:10]) or '  无')" 2>/dev/null || echo "  （今天的核查还没跑）"
 echo "\n【来信】"
 /usr/bin/python3 site/inbox_duty.py show

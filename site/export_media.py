@@ -15,7 +15,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAMILY_NAME = {"veo": "Veo（Google）", "kling": "Kling 可灵（快手）", "hailuo": "Hailuo / H3（MiniMax）", "seedance": "Seedance（字节）",
                "vidu": "Vidu（生数）", "wan": "Wan 万相（阿里）", "sora": "Sora（OpenAI）", "runway": "Runway", "pixverse": "PixVerse",
-               "grok-vid": "Grok Imagine 视频（xAI）", "omni": "Gemini Omni Flash（Google）", "happyhorse": "HappyHorse", "luma": "Luma",
+               "grok-vid": "Grok Imagine 视频（xAI）", "omni": "Gemini Omni Flash（Google）", "happyhorse": "HappyHorse", "happywan": "HappyWan", "magi": "MAGI-2 · Sand AI", "muse": "Muse 视频", "muse-image": "Muse 图像", "vidu-image": "Vidu 图像（生数）", "luma": "Luma",
                "nano-banana": "Nano Banana / Gemini Image（Google）", "gpt-image": "GPT Image（OpenAI）", "seedream": "Seedream（字节）",
                "flux": "FLUX（BFL）", "qwen-image": "Qwen-Image（阿里）", "midjourney": "Midjourney", "grok-image": "Grok Imagine 图像（xAI）",
                "kling-image": "Kling Image（快手）", "ideogram": "Ideogram", "recraft": "Recraft", "sd": "Stable Diffusion", "hidream": "HiDream",
@@ -26,7 +26,12 @@ REF_SOURCE = {"veo": "ai.google.dev 定价页（按秒）", "kling": "kling.ai/d
               "sora": "platform.openai.com/docs/pricing 视频表（按秒，720p 起）", "grok-vid": "docs.x.ai 定价（按秒，480p 起）", "grok-image": "docs.x.ai 定价（按张，1K 起）", "wan-image": "阿里百炼刊例价（按张）"}
 REF_MISSING = {"sora": "OpenAI 已于 2026-09-24 下线 Videos API（含全部 Sora 模型），此后没有官方参考价", "seedance": "火山方舟价格页为前端异步渲染，未能读取", "vidu": "Vidu 开放平台定价页为前端渲染，未能读取", "wan": "阿里百炼计费页为前端渲染，未能读取",
                "gpt-image": "OpenAI 按图像输出 token 计价，每张价随质量档和尺寸变（官方计算器）；中转站按次报价不写质量档，所以只列官方各档作参照，不出比率", "midjourney": "Midjourney 官方无按次 API 定价（订阅制）",
-               "seedream": "火山方舟价格页为前端异步渲染，未能读取", "qwen-image": "阿里百炼计费页为前端渲染，未能读取"}
+               "seedream": "火山方舟价格页为前端异步渲染，未能读取", "qwen-image": "阿里百炼计费页为前端渲染，未能读取",
+               "happywan": "没有官方公开的单价页：中转站称来自阿里，但阿里云百炼的官方价格页里没有这个名字，所以只列报价、不出比率",
+               "muse": "站方只写「muse 视频模型」，没有可查的官方来源和单价，所以只列报价、不出比率",
+               "muse-image": "站方只写「muse 出图模型」，没有可查的官方来源和单价，所以只列报价、不出比率",
+               "vidu-image": "Vidu 开放平台定价页为前端渲染，未能读取",
+               "magi": "Sand AI 官网没有公开 API 单价（第三方转述每秒 0.08 美元、只有 1080p，未能在官方页面核实），所以只列报价、不出比率"}
 
 
 def _safe_group(g):
@@ -61,7 +66,7 @@ def main():
         name = c.get("raw_name") or r["model"]
         res = compare({"name": name, "unit": r["unit"], "eff_usd": eff, "duration_s": c.get("duration_s")}, refs)
         if res["modality"] not in ("image", "video") or not res.get("family") or res.get("placeholder"): continue
-        row = {"site": r["vendor"], "name": name, "unit": r["unit"], "eff": round(eff, 6), "nominal": r["price"], "group": _safe_group(c.get("group")), "group_ratio": c.get("group_ratio"), "price_field": round(float(p), 4), "usd_direct": bool(c.get("usd_direct")), "spec": c.get("spec"), "variable_price": bool(c.get("variable_price")),
+        row = {"site": r["vendor"], "name": name, "unit": r["unit"], "eff": round(eff, 6), "nominal": r["price"], "group": _safe_group(c.get("group")), "group_ratio": c.get("group_ratio"), "price_field": round(float(p), 4), "usd_direct": bool(c.get("usd_direct")), "spec": c.get("spec"), "price_from": c.get("price_from"), "variable_price": bool(c.get("variable_price")),
                "sids": [r["snapshot_id"]], "as_of": r["valid_from"][:16], "tier": res.get("tier"), "version_note": res.get("version_note")}
         val, basis, secs = canonical(res["modality"], res["family"], name, r["unit"], eff, c.get("duration_s"))
         row.update({"val": round(val, 6) if val is not None else None, "val_basis": basis, "val_secs": secs,
@@ -92,7 +97,8 @@ def main():
         FRONT = set()
     for (mod_, fam_), lst in fam_rows.items():
         for x in lst:
-            if mod_ == "video" and x["site"] in FRONT and not QH.get((x["site"], x["name"])): QH[(x["site"], x["name"])] = "frontend_unit"
+            # 接口给了 unit_price（真实底价，2026-12-13 起读）的行不再待核：站方页面显示价 = unit_price × 分组倍率，已对过
+            if mod_ == "video" and x["site"] in FRONT and not x.get("price_from") and not QH.get((x["site"], x["name"])): QH[(x["site"], x["name"])] = "frontend_unit"
     for lst in fam_rows.values():
         for x in lst:
             reason = QH.get((x["site"], x["name"])) or ("site_held" if x["site"] in TEXT_HELD else None) or ("variable_price" if x.get("variable_price") else None)

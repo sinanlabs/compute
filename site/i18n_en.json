@@ -1,5 +1,14 @@
 {
 "html": {
+"Muse 视频": "Muse video",
+"Muse 图像": "Muse image",
+"Vidu 图像（生数）": "Vidu Image (Shengshu)",
+"站方只写「muse 视频模型」，没有可查的官方来源和单价，所以只列报价、不出比率": "Sites only describe it as a \"muse video model\"; there is no official source or unit price to check, so quotes are listed without ratios",
+"站方只写「muse 出图模型」，没有可查的官方来源和单价，所以只列报价、不出比率": "Sites only describe it as a \"muse image model\"; there is no official source or unit price to check, so quotes are listed without ratios",
+"Vidu 开放平台定价页为前端渲染，未能读取": "The Vidu open-platform pricing page is rendered in the browser and could not be read",
+"MAGI-2（Sand AI）": "MAGI-2 (Sand AI)",
+"没有官方公开的单价页：中转站称来自阿里，但阿里云百炼的官方价格页里没有这个名字，所以只列报价、不出比率": "No official public price page: relays say it comes from Alibaba, but the name is not on Alibaba Cloud Model Studio's official price list, so quotes are listed without ratios",
+"Sand AI 官网没有公开 API 单价（第三方转述每秒 0.08 美元、只有 1080p，未能在官方页面核实），所以只列报价、不出比率": "Sand AI's website does not publish an API unit price (third parties report $0.08 per second, 1080p only, which we could not verify on an official page), so quotes are listed without ratios",
 "实付 = 站方标价 × 充值比例 ÷ 汇率（人民币直接标价，站长来信确认：站方标价就是人民币价，{n} 元余额 = {n} 元 · 汇率 {n}），即真金白银每百万 token（图像、视频为每次、每秒）花多少美元；站方标价是面板上显示的站内额度价，可在站方页面逐条核对（站方页面默认可能展示会员分组价，本站取 {s} 分组）。参考价取官方与公开市场最低；几成 = 实付 ÷ 参考价。": "Effective = listed price × top-up rate ÷ FX (priced directly in CNY, confirmed by the site owner by email: the listed price is in CNY, ¥{n} of balance = ¥{n} · FX {n}), i.e. real dollars per million tokens (per call or per second for images and video); the listed price is the site-credit price shown on the panel and can be checked line by line on the site (its page may show a member-group price by default; we use the {s} group). Reference is the lowest of official and public-market prices; share = effective ÷ reference.",
 "实付 = 站方标价 × 充值比例 ÷ 汇率（美元充值，面板公开设置：${n} 额度售价 ${n}，折合 {n} 元 / ${n} · 汇率 {n}），即真金白银每百万 token（图像、视频为每次、每秒）花多少美元；站方标价是面板上显示的站内额度价，可在站方页面逐条核对（站方页面默认可能展示会员分组价，本站取 {s} 分组）。参考价取官方与公开市场最低；几成 = 实付 ÷ 参考价。": "Effective = listed price × top-up rate ÷ FX (USD top-up, per the panel's public settings: ${n} of credit costs ${n}, i.e. {n} CNY / ${n} · FX {n}), i.e. real dollars per million tokens (per call or per second for images and video); the listed price is the site-credit price shown on the panel and can be checked line by line on the site (its page may show a member-group price by default; we use the {s} group). Reference is the lowest of official and public-market prices; share = effective ÷ reference.",
 "实付 = 站方标价 × 充值比例 ÷ 汇率（美元充值，站长来信确认：${n} 额度售价 ${n}，折合 {n} 元 / ${n} · 汇率 {n}），即真金白银每百万 token（图像、视频为每次、每秒）花多少美元；站方标价是面板上显示的站内额度价，可在站方页面逐条核对（站方页面默认可能展示会员分组价，本站取 {s} 分组）。参考价取官方与公开市场最低；几成 = 实付 ÷ 参考价。": "Effective = listed price × top-up rate ÷ FX (USD top-up, confirmed by the site owner by email: ${n} of credit costs ${n}, i.e. {n} CNY / ${n} · FX {n}), i.e. real dollars per million tokens (per call or per second for images and video); the listed price is the site-credit price shown on the panel and can be checked line by line on the site (its page may show a member-group price by default; we use the {s} group). Reference is the lowest of official and public-market prices; share = effective ÷ reference.",
@@ -1995,6 +2004,15 @@
 "$/次": "$/call"
 },
 "data": {
+"Muse 视频": "Muse video",
+"Muse 图像": "Muse image",
+"Vidu 图像（生数）": "Vidu Image (Shengshu)",
+"站方只写「muse 视频模型」，没有可查的官方来源和单价，所以只列报价、不出比率": "Sites only describe it as a \"muse video model\"; there is no official source or unit price to check, so quotes are listed without ratios",
+"站方只写「muse 出图模型」，没有可查的官方来源和单价，所以只列报价、不出比率": "Sites only describe it as a \"muse image model\"; there is no official source or unit price to check, so quotes are listed without ratios",
+"Vidu 开放平台定价页为前端渲染，未能读取": "The Vidu open-platform pricing page is rendered in the browser and could not be read",
+"MAGI-2（Sand AI）": "MAGI-2 (Sand AI)",
+"没有官方公开的单价页：中转站称来自阿里，但阿里云百炼的官方价格页里没有这个名字，所以只列报价、不出比率": "No official public price page: relays say it comes from Alibaba, but the name is not on Alibaba Cloud Model Studio's official price list, so quotes are listed without ratios",
+"Sand AI 官网没有公开 API 单价（第三方转述每秒 0.08 美元、只有 1080p，未能在官方页面核实），所以只列报价、不出比率": "Sand AI's website does not publish an API unit price (third parties report $0.08 per second, 1080p only, which we could not verify on an official page), so quotes are listed without ratios",
 "OpenAI 按图像输出 token 计价，每张价随质量档和尺寸变（官方计算器）；中转站按次报价不写质量档，所以只列官方各档作参照，不出比率": "OpenAI bills image output tokens, so the price per image varies with quality and size (official calculator); relay per-call quotes don't state quality, so official tiers are listed for reference only, without ratios",
 "与公开价接近": "Near public price",
 "低于批量折扣": "Below bulk discount",
