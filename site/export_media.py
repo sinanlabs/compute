@@ -21,7 +21,7 @@ FAMILY_NAME = {"veo": "Veo（Google）", "kling": "Kling 可灵（快手）", "h
                "kling-image": "Kling Image（快手）", "ideogram": "Ideogram", "recraft": "Recraft", "sd": "Stable Diffusion", "hidream": "HiDream",
                "wan-image": "Wan 万相图像（阿里）", "z-image": "Z-Image（阿里）", "cogview": "CogView（智谱）", "cogvideo": "CogVideoX（智谱）", "jimeng-image": "即梦图像（字节）", "jimeng-video": "即梦视频（字节）",
                "mj-video": "Midjourney 视频", "hunyuan": "混元视频（腾讯）", "hunyuan-img": "混元图像（腾讯）", "pika": "Pika", "generic": "其他 / 未归族"}
-REF_SOURCE = {"veo": "ai.google.dev 定价页（按秒）", "kling": "kling.ai/dev/pricing（按秒）", "hailuo": "platform.minimax.io 按量计费页（按秒）",
+REF_SOURCE = {"veo": "谷歌云价格页（按秒，带声音）", "kling": "kling.ai/dev/pricing（按秒）", "hailuo": "platform.minimax.io 按量计费页（按秒）",
               "nano-banana": "ai.google.dev 定价页（按张等价价）", "flux": "bfl.ai/pricing（按百万像素，1 张按 1MP）", "kling-image": "kling.ai/dev/pricing（按张）",
               "sora": "platform.openai.com/docs/pricing 视频表（按秒，720p 起）", "grok-vid": "docs.x.ai 定价（按秒，480p 起）", "grok-image": "docs.x.ai 定价（按张，1K 起）", "wan-image": "阿里百炼刊例价（按张）"}
 REF_MISSING = {"sora": "OpenAI 已于 2026-09-24 下线 Videos API（含全部 Sora 模型），此后没有官方参考价", "seedance": "火山方舟价格页为前端异步渲染，未能读取", "vidu": "Vidu 开放平台定价页为前端渲染，未能读取", "wan": "阿里百炼计费页为前端渲染，未能读取",
@@ -64,7 +64,7 @@ def main():
         elif p is None: continue
         else: eff = r["price"] * float(p) / fxr["rate"]
         name = c.get("raw_name") or r["model"]
-        res = compare({"name": name, "unit": r["unit"], "eff_usd": eff, "duration_s": c.get("duration_s")}, refs)
+        res = compare({"name": name, "unit": r["unit"], "eff_usd": eff, "duration_s": c.get("duration_s"), "spec": c.get("spec")}, refs)
         if res["modality"] not in ("image", "video") or not res.get("family") or res.get("placeholder"): continue
         row = {"site": r["vendor"], "name": name, "unit": r["unit"], "eff": round(eff, 6), "nominal": r["price"], "group": _safe_group(c.get("group")), "group_ratio": c.get("group_ratio"), "price_field": round(float(p), 4), "usd_direct": bool(c.get("usd_direct")), "spec": c.get("spec"), "price_from": c.get("price_from"), "variable_price": bool(c.get("variable_price")),
                "sids": [r["snapshot_id"]], "as_of": r["valid_from"][:16], "tier": res.get("tier"), "version_note": res.get("version_note")}
@@ -120,7 +120,7 @@ def main():
         rank = {"explainable": 0, "normal": 1, "premium": 2, "below_bulk": 3, "unsustainable": 4, "far_above": 5}
         # 版本：每族只主推最新两代，其余标 old 折叠
         # Nano Banana 现役是 2.1 + Pro + 2（2 于 2026-10-29 停用前大部分站还在卖），多主推一代
-        recent = recent_versions(fam, [x["name"] for x in lst], k=3 if fam == "nano-banana" else 2)
+        recent = recent_versions(fam, [x["name"] for x in lst], k=3 if fam == "nano-banana" else 2, sites=[x["site"] for x in lst])
         for x in lst:
             v = parse_version(fam, x["name"]); x["version"] = v; x["version_label"] = version_label(fam, v)
             x["recent"] = (v in recent) if v is not None else (len(recent) == 0)
@@ -147,13 +147,13 @@ def main():
                         "AND superseded_by IS NULL AND valid_to IS NULL AND model LIKE 'gpt-image-%'"):
         c = json.loads(r["conditions"] or "{}"); key = c.get("calculator_key")
         if not key: continue
-        t = ot.setdefault((key, c.get("size")), {"label": {"gpt-image-2.5": "GPT Image 2.5 (Sunburst / Flare)", "gpt-image-2": "GPT Image 2"}.get(key, key), "model": key,
+        t = ot.setdefault((key, c.get("size")), {"label": {"gpt-image-2.6": "GPT Image 2.6 (Sunburst / Flare)", "gpt-image-2.5": "GPT Image 2.5 (Sunburst / Flare)", "gpt-image-2": "GPT Image 2"}.get(key, key), "model": key,
                                                  "size": c.get("size"), "sid": r["snapshot_id"], "per_m": c.get("usd_per_m_output"), "q": {}})
         t["q"][c.get("quality")] = {"price": round(r["price"], 6), "tokens": c.get("output_tokens")}
     QO = ["low", "medium", "high", "xhigh", "max"]
     for f in out["image"]:
         if f["family"] == "gpt-image" and ot:
-            f["official_table"] = [dict(v, q=[dict(v["q"][q], quality=q) for q in QO if q in v["q"]]) for k, v in sorted(ot.items(), key=lambda kv: (kv[0][0] != "gpt-image-2.5", int((kv[0][1] or "0x0").split("x")[0])))]
+            f["official_table"] = [dict(v, q=[dict(v["q"][q], quality=q) for q in QO if q in v["q"]]) for k, v in sorted(ot.items(), key=lambda kv: (-float(kv[0][0].rsplit("-", 1)[1]), int((kv[0][1] or "0x0").split("x")[0])))]
     for mod in out:
         out[mod].sort(key=lambda f: (0 if f["ref"] else 1, -f["n_sites"]))
     snaps = {}

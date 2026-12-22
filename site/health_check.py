@@ -3,7 +3,8 @@
 
 判定（任一成立即不健康）：
   1. 线上 data_v2.json 的 generated_at 距今超过 26 小时（北京时间）——页面停更；
-  2. 最近一轮 daily_refresh 日志里出现「构建失败」「措辞自检未通过」，或没有 sinan-compute 的 Deployment complete。
+  2. 最近一轮 daily_refresh 日志里出现「构建失败」「措辞自检未通过」，或没有 sinan-compute 的 Deployment complete；
+  3. 某个官方参考价来源连续 3 天以上读不到（data/logs/official_refs.json，pull_official_refs.py 写）——多半是官方页改版，要改 adapters/ 里对应的解析。
 用法：python3 site/health_check.py     （早班第 0 步；也可随时手动跑）
 """
 import os, io, re, sys, json, datetime as dt, urllib.request
@@ -39,8 +40,24 @@ def last_run():
     return head, seg
 
 
+REFS = os.path.join(ROOT, "data", "logs", "official_refs.json"); REF_FAIL_DAYS = 3
+
+
+def stale_refs(path=REFS, now=None):
+    """连续失败满 REF_FAIL_DAYS 天的官方来源。每晚只跑一次，用 2.5 天作界，第 4 晚一定报。"""
+    if not os.path.exists(path): return []
+    now = now or dt.datetime.now(BJ); out = []
+    for name, x in sorted(json.load(io.open(path, encoding="utf-8")).items()):
+        if not x.get("fail_since"): continue
+        t = dt.datetime.fromisoformat(x["fail_since"])
+        if (now - t).total_seconds() >= (REF_FAIL_DAYS - 0.5) * 86400:
+            out.append("官方参考价 %s 从 %s 起读不到（%d 次，上次成功 %s）：%s" % (name, x["fail_since"][:10], x.get("fails", 0), (x.get("last_ok") or "未记录")[:10], x.get("error", "")))
+    return out
+
+
 def main():
     problems = []
+    problems += stale_refs()
     g, age = live_age()
     if age is None: problems.append("线上 data_v2.json %s" % g)
     elif age > MAX_AGE_H: problems.append("线上数据停在 %s，已 %.0f 小时没更新" % (g, age))

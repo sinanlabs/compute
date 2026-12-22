@@ -122,8 +122,14 @@ new-api 对管理员没配价的模型给默认倍率 37.5（面板上显示每�
 - 图像：中转按次 vs 官方按张。官方取最低分辩率档作分母；FLUX 官方按百万像素，1 张按 1MP（≈1024×1024）
 - 全部取保守方向：假设只会让比率偏高，宁少标不多标
 
-**参考价出处**：Google Veo / Nano Banana（ai.google.dev 定价页）、Kling 视频与图像（kling.ai/dev/pricing 嵌入 JSON）、MiniMax H3（platform.minimax.io 按量计费页）、BFL FLUX（bfl.ai/pricing）。
-**未接入**：Seedance / Seedream、Vidu、Wan / Qwen-Image（页面前端渲染）、Midjourney（无按次 API 价）—— 只列报价，不出比率。GPT Image 见下文（列官方各档，不出比率）。
+**参考价出处**：Google Veo（谷歌云价格页）、Nano Banana（ai.google.dev 定价页）、Kling 视频与图像（kling.ai/dev/pricing 嵌入 JSON）、MiniMax H3（platform.minimax.io 按量计费页）、Seedance / Seedream（火山方舟价格文档）、Vidu（Vidu 开放平台定价页）、Wan / Qwen-Image（阿里百炼刊例价）、Grok Imagine（docs.x.ai）、BFL FLUX（bfl.ai/pricing）。
+**没有官方参考价**：Midjourney（无按次 API 价）等 —— 只列报价，不出比率。GPT Image 见下文（列官方各档，不出比率）。
+
+**同型号比同型号（2026-12-23 起）**
+
+站方名字写明了版本和档位的，只和官方同一型号的价比（站方在名字或规格栏写了分辨率的，再取同分辨率档）：Seedance 2.6 / 2.5 / 2.0 及各自的 Flash、Fast、Mini，MiniMax H3 及 Highspeed、Lite、Max、Max-Turbo，Vidu Q4，Seedream 5.5 / 5.0 Flash / 4.5 / 4.0。官方没有的型号名、以及图层拆分和视频重绘这类不同功能，只列不比。名字看不出版本的，仍按该族的标准档比。此前这些型号按“标准 / 快速 / 轻量”分档取参考价，低价型号会被拿去和旗舰型号比，比率偏低，见修正日志。Seedream 5.0 Lite 与 4.5 自 2026-12-05 起不在火山方舟价格页上，参考价沿用最后一次读到的官方价。
+
+Veo 参考价换出处（2026-12-23 记）：Google 于 2026-10-22 在 Gemini API 停用 Veo 3.1，价格页同日撤下；Veo 3.1 仍在谷歌云上销售，各档价格与原来一致，参考价改从谷歌云价格页读取。
 
 Sora 参考价失效（2026-10-07 记）：OpenAI 于 2026-03-24 公告、2026-09-24 从 API 移除 Videos API 与全部 Sora 模型（sora-2、sora-2-pro 及各快照，见 OpenAI 弃用公告页）；官方定价页自 2026-09-27 的抓取起不再列出 Sora。按第 3 条"参考价来源变更"处理：Sora 官方参考价自 2026-09-24 失效，此后中转站仍在售的 Sora 报价只列不比、不进多模态榜；9 月 15 日至 24 日按当时官方价算出的比率保留在当期快照与月报里，不追溯修改。此前到 10 月 7 日之间，族页仍按 9 月 15 日的官方价出比率，已记入修正日志。
 
@@ -133,7 +139,9 @@ Google 对 Nano Banana 各代分别标价（ai.google.dev 定价页标准付费�
 
 **GPT Image（2026-10-24 改）**
 
-OpenAI 对 GPT Image（gpt-image-2.5-sunburst / gpt-image-2.5-flare / gpt-image-2）按图像输出 token 计价（2.5 与 2 均为每百万 $30），每张价随质量档和尺寸变。官方图像生成指南里有每张成本计算器，各质量档系数与公式写在计算器脚本里；我们每天抓指南页和脚本存快照，用同一公式算出 1024×1024、2048×2048、3840×2160 各档每张价（只含图像输出 token，不含提示词与参考图输入，官方计算器同样不含）。1024×1024 时 GPT Image 2.5：low $0.00588 · medium $0.01317 · high $0.05268 · xhigh $0.09366 · max $0.21072；GPT Image 2：low $0.00588 · medium $0.05268 · high $0.21072。中转站按次报价一般不写质量档和尺寸，拿哪一档当分母都会偏向一边，所以这些官方价只列出来作参照，不算比率、不进多模态榜。名字里的 1k/2k/4k 是分辨率，不当版本号。
+OpenAI 对 GPT Image（gpt-image-2.6 与 gpt-image-2.5 各有 sunburst、flare 两个型号，即 gpt-image-2.5-sunburst / gpt-image-2.5-flare / gpt-image-2）按图像输出 token 计价（均为每百万 $30），每张价随质量档和尺寸变。官方图像生成指南里有每张成本计算器，各质量档系数与公式写在计算器脚本里；我们每天抓指南页和脚本存快照，用同一公式算出 1024×1024、2048×2048、3840×2160 各档每张价（只含图像输出 token，不含提示词与参考图输入，官方计算器同样不含）。1024×1024 时 GPT Image 2.6：low $0.02472 · medium $0.04347 · high $0.05268 · xhigh $0.09366 · max $0.21072；GPT Image 2.5：low $0.00588 · medium $0.01317 · high $0.05268 · xhigh $0.09366 · max $0.21072；GPT Image 2：low $0.00588 · medium $0.05268 · high $0.21072。中转站按次报价一般不写质量档和尺寸，拿哪一档当分母都会偏向一边，所以这些官方价只列出来作参照，不算比率、不进多模态榜。名字里的 1k/2k/4k 是分辨率，不当版本号。
+
+**主推版本（2026-12-23 改）**：每族默认展开最新两代（Nano Banana 三代），其余折叠；至少 2 家中转站在卖的版本才参加排序，名字里的分辨率、线路名和聊天模型代数不当版本号。
 
 **旧版本提示**：站方卖 Kling v1/v2、Veo 2、Hailuo 02 而参考为新版官方价时，句子注明（旧版官方价通常更低 → 比率偏高）。
 
