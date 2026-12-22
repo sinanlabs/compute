@@ -84,7 +84,10 @@ class Tr(HTMLParser):
                 v = nv
             parts.append('%s="%s"' % (k, v.replace('"', "&quot;")))
         self.out.append("<%s%s>" % (tag, (" " + " ".join(parts)) if parts else ""))
-    def handle_startendtag(self, tag, attrs): self.handle_starttag(tag, attrs)
+    def handle_startendtag(self, tag, attrs):   # 自闭合（self-closing）标签保留 "/"：SVG 里丢了它，后面的图形会嵌进前一个里、显示不出来
+        self.handle_starttag(tag, attrs)
+        if tag in ("script", "style"): self.skip -= 1
+        self.out[-1] = self.out[-1][:-1] + "/>"
     def handle_endtag(self, tag):
         self._flush()
         if tag in ("script", "style"): self.skip = max(0, self.skip - 1)
