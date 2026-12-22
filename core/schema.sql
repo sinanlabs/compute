@@ -47,6 +47,8 @@ CREATE TABLE IF NOT EXISTS offer_norm (
 );
 CREATE INDEX IF NOT EXISTS ix_norm_sku ON offer_norm(sku_key, valid_from);
 CREATE INDEX IF NOT EXISTS ix_norm_mdl ON offer_norm(model, unit, vendor_kind);
+-- 在库报价按站点查（每站入库时查 2–3 次）。2026-12-21 前没有它，每次整表扫 123 万行约 8 秒、还占着写锁，其他站等锁超时被记成失败
+CREATE INDEX IF NOT EXISTS ix_norm_vendor_live ON offer_norm(vendor) WHERE superseded_by IS NULL;
 
 -- L4 指标层：探针产出，天生带样本量与置信区间
 CREATE TABLE IF NOT EXISTS metric_ts (
