@@ -1463,6 +1463,20 @@ def pi_chart(series, keys, w=860, h=260):
     legend = "".join('<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:12px"><i style="width:14px;height:3px;background:%s;display:inline-block;border-radius:2px"></i>%s</span>' % (col, lbl) for _, lbl, col in keys)
     return '<div class="sub" style="margin:8px 0 4px">%s</div><svg viewBox="0 0 %d %d" width="100%%" style="display:block;max-width:%dpx">%s%s%s</svg>' % (legend, w, h, w, grid, lines, xt)
 
+def index_notices(month=None, lang="zh"):
+    """指数口径变更公告（site/index_notices.json）。治理规则：先在指数页、治理页与月报公告，30 天后生效，新旧并行 90 天。并行期结束后不再展示。"""
+    p_ = os.path.join(HERE, "index_notices.json")
+    if not os.path.exists(p_): return ""
+    out = []
+    for n in json.load(io.open(p_, encoding="utf-8")):
+        if n["parallel_until"] < GEN_DATE: continue
+        if month and not (n["announced"][:7] <= month <= n["effective"][:7]): continue
+        t, pts = (n["title_en"], n["points_en"]) if lang == "en" else (n["title"], n["points"])
+        out.append('<div class="callout rise" id="notice-%s" style="margin:0 0 12px"><div class="eyebrow" style="color:var(--p)"><span>%s</span> <span>%s</span></div><p style="margin:4px 0 6px"><b>%s</b></p><ul style="margin:0;padding-left:18px">%s</ul></div>' % (
+            esc(n["id"]), "Method change notice" if lang == "en" else "口径变更公告", esc(n["announced"]), esc(t), "".join("<li>%s</li>" % esc(x) for x in pts)))
+    return "".join(out)
+
+
 def build_price_index():
     if not PI or not PI.get("latest"): return None
     L = PI["latest"]; S = PI["series"]; wk = S[-8] if len(S) >= 8 else S[0]; m30 = S[-31] if len(S) >= 31 else S[0]
@@ -1515,6 +1529,7 @@ def build_price_index():
         poll=POLL_BOX, data=jsdata({"model_index": [{"id": m["id"], "name": m["name"]} for m in D["models"]]}))
     # 口径断点（数据修正当天点位持平）：放在页首说明，读者看到折价率快照跳变时知道原因
     if PI.get("breaks"): body = "".join('<div class="callout rise" style="margin-bottom:12px"><b>口径断点 %s</b>：%s</div>' % (esc(b["date"]), esc(b["reason"])) for b in PI["breaks"]) + body
+    body = index_notices() + body
     return shell("司南 Token 价格指数 · 每百万 Token 多少钱 · Sinan Compute", "中国模型 API 中转市场每日 Token 价格指数：各主流模型跨站中位实付价、相对官方价的折价率、链式点位，可引用可下载。", "/price-index", body, active="pindex", page="pindex", crumbs=[("Token 价格指数",)])
 
 def price_index_badge():
@@ -1608,7 +1623,7 @@ def build_governance():
     md = io.open(gp, encoding="utf-8").read() if os.path.exists(gp) else ""
     md = "\n".join(l for l in md.splitlines() if not l.startswith("# "))
     body = tpl(u"""<div class="rise" style="--i:0;margin-bottom:14px"><div class="eyebrow" style="color:var(--p)">指数治理 · v1 · 2026-09-16 起</div><h1 style="font-size:26px;margin-top:6px">司南 Token 价格指数 · 治理规则</h1><p class="lead">为什么可以把这个指数写进合同、报告和政策里：规则先定，改规则也按规则。以下每一条都是对外承诺。</p>{{pledge}}</div>
-<section class="card pad rise" style="--i:1">{{md}}</section>{{cite}}<script id="d" type="application/json">{{data}}</script>""", pledge=PLEDGE, md=md_html(md), cite=cite_block("司南 Token 价格指数治理规则", "/governance", GEN_DATE), data=jsdata(LIGHT_INDEX()))
+{{ntc}}<section class="card pad rise" style="--i:1">{{md}}</section>{{cite}}<script id="d" type="application/json">{{data}}</script>""", ntc=index_notices(), pledge=PLEDGE, md=md_html(md), cite=cite_block("司南 Token 价格指数治理规则", "/governance", GEN_DATE), data=jsdata(LIGHT_INDEX()))
     return shell("指数治理规则 · 司南 Token 价格指数 · Sinan Compute", "司南 Token 价格指数的口径、发布节律、变更流程、异常处理与利益冲突规则。", "/governance", body, active="gov", page="gov", crumbs=[("指数治理",)])
 
 def build_corrections():
@@ -1751,6 +1766,7 @@ def build_report(Rp, first_issue=False, lang="zh"):
         + _tbl(["开源模型", "#官方 $/M", "#中转中位 $/M", "#折价率", "官方价是否低于 H100 单卡成本线（约 $%s/M）" % (fmt(cf["h100_per_m"]) if cf.get("h100_per_m") else "—")], [[esc(r["name"]), fmt(r["official"]), fmt(r["median"]), "%d%%" % round(r["ratio"] * 100), "是" if r.get("below_h100_floor") else "否"] for r in sorted(cf.get("open_models") or [], key=lambda r: r["official"])], "成本线按口径文档第 13 节假设（H100 $%s/h、3000 token/秒）粗算，只说明数量级。" % (fmt(cf["h100_hour"]) if cf.get("h100_hour") else "—"))
     note = ('<div class="callout" style="margin-top:14px">创刊号说明：本站数据从 2026-09-02 起记录，本期区间为 %s 至 %s。总表在 9 月 5 日与 9 月 8 日两次批量扩容（名录抓取、Sub2API 面板识别），期内站数曲线的跳变与折价率快照的变化均来自此；点位按共有模型链式计算，不受扩容影响。</div>' % (p0, p1)) if first_issue else ""
     summary = A.get("summary") or {}
+    note = (note or "") + index_notices(m, lang)
     body = tpl(u"""<div class="rise" style="--i:0;margin-bottom:14px"><div class="eyebrow" style="color:var(--p)">司南实验室 · 月报 · {{period}}{{final}}</div><h1 style="font-size:26px;margin-top:6px">{{title}}</h1><p class="lead">每月一期。数字来自 {{n}} 个已确认中转站的每日自动测量；判断与分析由司南实验室撰写，只基于这些测量，不含对任何渠道的推荐。</p>{{pledge}}{{note}}</div>
 <div class="kpis rise" style="--i:1">{{kpis}}</div>
 <section class="card pad rise" style="--i:1.5;margin-top:18px"><h2 class="sec">{{stitle}}</h2>{{summary}}</section>

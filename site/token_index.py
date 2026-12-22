@@ -39,7 +39,7 @@ def main():
     for r in rows:
         mid = canonical(r["model"])
         if mid not in models or r["vendor"] in held: continue
-        if '"sub2api_plaza"' in (r["conditions"] or ""): continue   # 2026-12-22 新接入的 Sub2API 广场报价暂不进指数：样本口径变更要先公告 30 天（docs/INDEX-GOVERNANCE.md）
+        if '"sub2api_plaza"' in (r["conditions"] or ""): continue   # 2026-12-22 新接入的 Sub2API 广场报价暂不进指数：2026-12-22 已公告（site/index_notices.json），2027-01-21 起 v2 计入、v1 并行到 2027-04-21
         c = json.loads(r["conditions"] or "{}"); p = c.get("panel_price")
         if c.get("usd_direct"): eff = r["price"]
         elif p is None: continue
@@ -126,6 +126,7 @@ def main():
            "tiers": [{"id": k, "name": n, "floor_lo": lo, "floor_hi": (None if hi > 1e8 else hi)} for k, n, lo, hi in TIERS],
            "series": series, "latest": series[-1] if series else None,
            "breaks": [{"date": d_, "reason": r_} for d_, r_ in sorted(BREAKS.items())],
+           "notices": json.load(io.open(os.path.join(HERE, "index_notices.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "index_notices.json")) else [],   # 口径变更公告（只增字段）
            "models": {m: dict(models[m], series=per_model[m]) for m in models if per_model[m]},
            "method": "每模型每日取跨站每百万输出 token 实付价中位数（≥%d 站），折价率 = 中位实付 ÷ 官方参考价；档与全市场的折价率、中位价取各模型的中位数（当日快照，受模型进出影响）；点位以 %s = 100 起算，按相邻两日共有模型中位价环比的几何平均链式相乘（不受模型进出影响，用于看涨跌）；历史按报价有效区间逐日重建。" % (MIN_SITES, BASE_DATE)}
     io.open(os.path.join(HERE, "price_index.json"), "w", encoding="utf-8").write(json.dumps(out, ensure_ascii=False))

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "2026-12-22-sub2api-sample",
+  "announced": "2026-12-22",
+  "effective": "2027-01-21",
+  "parallel_until": "2027-04-21",
+  "version_from": "v1",
+  "version_to": "v2",
+  "title": "指数样本将加入一类新的站：公开按量标价的 Sub2API 面板",
+  "title_en": "A new group of sites will join the index sample: Sub2API panels with public pay-as-you-go prices",
+  "points": [
+   "改什么：样本里加入 Sub2API 面板中免登录公开按量标价、并且充值比例有依据（站方公开写明或站长来信确认）的站。公告当日这类站有 41 个，其中 39 个有报价能进入计算。",
+   "为什么：2026-12-22 起我们能读到这类面板的公开标价。它们是市场的一部分，长期不计入会让样本偏向另一类面板。",
+   "影响多大：用公告当日的数据测算，全市场折价率从 19.2% 变为 21.0%；旗舰档 10.0% 变为 9.7%，中档 13.6% 不变，快速档 70.9% 变为 77.2%。这是测算，不是已发布的指数值。",
+   "什么时候：2027-01-21 起生效，之前的指数不受影响。生效后新口径标为 v2，旧口径 v1 继续并行发布到 2027-04-21。生效当日记为口径断点，点位持平，不把样本变化算成市场涨跌。",
+   "有不同意见，生效前请写信到 hello@sinanlab.com。"
+  ],
+  "points_en": [
+   "What changes: the sample will include sites on Sub2API panels that publish pay-as-you-go prices without login and whose top-up rate is documented (stated publicly by the site or confirmed by its operator). On the announcement date there are 41 such sites, 39 of which have quotes that can enter the calculation.",
+   "Why: since 2026-12-22 we can read the public prices of these panels. They are part of the market, and leaving them out would tilt the sample toward the other panel family.",
+   "Size of the effect: on announcement-day data, the whole-market discount ratio moves from 19.2% to 21.0%; flagship from 10.0% to 9.7%, mid-range unchanged at 13.6%, fast from 70.9% to 77.2%. This is an estimate, not a published index value.",
+   "When: effective 2027-01-21; the index before that date is unaffected. After that the new method is labelled v2, and the old method v1 continues in parallel until 2027-04-21. The effective date is recorded as a method break with the level held flat, so the sample change is not counted as a market move.",
+   "If you disagree, write to hello@sinanlab.com before the effective date."
+  ]
+ }
+]

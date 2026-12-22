@@ -24,5 +24,7 @@ echo "\n【部署健康】"
 echo "health_exit=$hc"
 echo "\n【新模型没进图像视频页】（≥5 个站在卖、分类规则不认识；有就在推送里提醒 Eric 叫 Claude 处理）"
 /usr/bin/python3 -c "import json;d=json.load(open('data/audit/latest.json'));u=[x for x in d.get('unclassified_media',[]) if x['sites']>=10];print('\n'.join('  %s · %d 站' % (x['name'],x['sites']) for x in u[:10]) or '  无')" 2>/dev/null || echo "  （今天的核查还没跑）"
+echo "\n【到期事项】（有就在推送里原样告诉冰哥，叫 Claude 处理；办完从 data/due_items.json 删掉）"
+/usr/bin/python3 -c "import json,datetime as d;t=(d.datetime.utcnow()+d.timedelta(hours=8)).strftime('%Y-%m-%d');u=[x for x in json.load(open('data/due_items.json')) if x['date']<=t];print('\n'.join('  %s · %s' % (x['date'],x['text']) for x in u) or '  没有')" 2>/dev/null || echo "  读取失败"
 echo "\n【来信】"
 /usr/bin/python3 site/inbox_duty.py show

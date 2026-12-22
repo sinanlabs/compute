@@ -13,6 +13,8 @@ import io, os, json
 DISC = "This is an arithmetic ratio. It is not an accusation against the vendor, and a lower public source not yet indexed here may exist."
 
 HTML = {
+"口径变更公告": "Method change notice",
+"公告 · 2026-12-22：样本将加入公开按量标价、充值比例有依据的 Sub2API 面板站，2027-01-21 起生效（v2），v1 并行发布到 2027-04-21。全文见本页顶部。": "Notice · 2026-12-22: sites on Sub2API panels with public pay-as-you-go prices and a documented top-up rate will join the sample, effective 2027-01-21 (v2); v1 continues in parallel until 2027-04-21. Full text at the top of this page.",
 "截至 {s}，{s} 公开了 {n} 个模型的按量标价（站内额度），充值比例没有公开，本站暂不折算实付价。": "As of {s}, {s} publishes pay-as-you-go list prices for {n} models (in site credits). Its top-up rate is not public, so we do not convert to a real price yet.",
 "站方没有公开 1 额度收多少钱": "The site does not publish the cost of 1 credit",
 "标价公开 · 充值比例未公开": "List prices public · top-up rate not published",
@@ -961,5 +963,8 @@ if __name__ == "__main__":
             if k not in HTML and v and v != k: HTML[k] = v; _added += 1
         print("补充词典：%d 条（新增 %d）" % (len(_x), _added))
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "i18n_en.json")
+    _np = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index_notices.json")   # 指数口径公告：中英成对写在同一个文件里
+    if os.path.exists(_np):
+        for _n in json.load(io.open(_np, encoding="utf-8")): HTML[_n["title"]] = _n["title_en"]; HTML.update(dict(zip(_n["points"], _n["points_en"])))
     io.open(out, "w", encoding="utf-8").write(json.dumps({"html": HTML, "js": JS, "data": DATA}, ensure_ascii=False, indent=0))
     print("i18n_en.json：html %d · js %d · data %d" % (len(HTML), len(JS), len(DATA)))
