@@ -39,6 +39,7 @@ def main():
     for r in rows:
         mid = canonical(r["model"])
         if mid not in models or r["vendor"] in held: continue
+        if '"sub2api_plaza"' in (r["conditions"] or ""): continue   # 2026-12-22 新接入的 Sub2API 广场报价暂不进指数：样本口径变更要先公告 30 天（docs/INDEX-GOVERNANCE.md）
         c = json.loads(r["conditions"] or "{}"); p = c.get("panel_price")
         if c.get("usd_direct"): eff = r["price"]
         elif p is None: continue

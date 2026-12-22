@@ -69,13 +69,15 @@ def affirmative(t, m):
 def main():
     db = sqlite3.connect(os.path.join(ROOT, "data", "compass.sqlite")); db.row_factory = sqlite3.Row
     out = {}; n = 0
+    try: plaza = {r[0] for r in db.execute("SELECT vendor FROM plaza_fact")}   # 公开了按量标价的 Sub2API 站，不能按面板类型就说它是套餐制（站长来信 #88）
+    except Exception: plaza = set()
     for r in db.execute("SELECT c.domain, c.panel_kind, s.raw_key FROM relay_candidate c JOIN source_snapshot s ON s.id=c.snapshot_id WHERE c.level>=1"):
         p = os.path.join(ROOT, "data", r["raw_key"])
         if not os.path.exists(p): continue
         try: t = open(p, "rb").read(300000).decode("utf-8", "ignore")
         except Exception: continue
         n += 1; tags, snip = [], {}; t = clean_text(t)
-        if r["panel_kind"] == "sub2api": tags.append("订阅制面板"); snip["订阅制面板"] = "Sub2API 面板：按套餐转售订阅席位（面板类型判定，非文字）"
+        if r["panel_kind"] == "sub2api" and r["domain"] not in plaza: tags.append("订阅制面板"); snip["订阅制面板"] = "Sub2API 面板：按套餐转售订阅席位（面板类型判定，非文字）"
         for tag, rx in TAGS:
             if tag == "订阅号池" and r["panel_kind"] == "sub2api": continue
             for m in rx.finditer(t):

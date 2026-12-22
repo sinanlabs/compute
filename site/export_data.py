@@ -110,6 +110,8 @@ def relay_rows(db):
         if side == "in": m["nominal_in"] = r["price"]
         if side in ("call", "sec"): m["nominal_" + side] = r["price"]   # 按次 / 按秒的站方标价（含分组倍率，站内额度）：页面要能和站方页面逐条对上
         if c.get("usd_direct"): m["usd_direct"] = True
+        if c.get("price_from") == "sub2api_plaza":   # Sub2API 公开模型广场（2026-12-21 起）：充值比例来自站方公开说明或站长来信，不是面板字段
+            m["plaza"] = True; PRICING_BASIS[r["vendor"]] = {"mode": "sub2api_plaza", "group": "各模型倍率最低的公开按量", "unit": "站内额度"}
         if c.get("cny_direct"): m["cny"] = True; CNY_DIRECT.add(r["vendor"])   # 人民币直接标价（lumdatech.com 等自研站）
         if r["valid_from"] > m["as_of"]: m["as_of"] = r["valid_from"]
         m["sids"].add(r["snapshot_id"])
@@ -183,6 +185,13 @@ def upstream_index():
 def about_index():
     p_ = os.path.join(HERE, "about_pages.json")
     return json.load(open(p_, encoding="utf-8")) if os.path.exists(p_) else {}
+
+def plaza_facts(db):
+    """Sub2API 站的公开模型广场：{站: {models, groups, checked, ratio, basis}}（adapters/sub2api_plaza.py 每天写；三天没读到就不算公开）。"""
+    try:
+        return {r["vendor"]: {"models": r["n_models"], "groups": r["n_groups"], "checked": r["checked"][:10], "ratio": r["cny_per_credit"], "basis": r["basis"]}
+                for r in db.execute("SELECT * FROM plaza_fact WHERE replace(checked,'T',' ') >= datetime('now','+8 hours','-3 days')")}
+    except Exception: return {}
 
 def survival_index():
     p_ = os.path.join(HERE, "survival.json")
@@ -320,6 +329,7 @@ def main():
     global FX
     db = D.connect(); FX = fx(db)
     F = floors(db); R = relay_rows(db); AV = availability(db); SF = status_facts(db); PB = probe_summary(db); t2_summary(db, PB); TT = task_tokens(db); CR = crowd_summary(db); SV = survival_index(); SVS = SV.get("sites") or {}; UP = upstream_index(); AB = about_index()
+    PLAZA = plaza_facts(db)
     try: REG = {r["domain"]: (r["register_state"], r["register_msg"], r["register_checked"]) for r in db.execute("SELECT domain, register_state, register_msg, register_checked FROM relay_candidate WHERE level>=1")}
     except Exception: REG = {}
     CLOSED = {d_ for d_, v in REG.items() if v[0] == "closed"}
@@ -381,7 +391,7 @@ def main():
             code, label = band(row["ratio"])
             rows.append({"vendor": v, "out": round(row["out"], 3), "in": round(row["in"], 3) if row["in"] is not None else None,
                          "ratio": round(row["ratio"], 4), "band": code, "held": v in HELD, "as_of": row["as_of"][:16],
-                         "nominal_out": row["nominal_out"], "price_field": row["price_field"], "stripe": row["stripe"], "usd_topup": (USD_TOPUP.get(v) or (None,))[0], "cny_direct": bool(row.get("cny")), "sids": sorted(row["sids"]),
+                         "nominal_out": row["nominal_out"], "price_field": row["price_field"], "stripe": row["stripe"], "usd_topup": (USD_TOPUP.get(v) or (None,))[0], "cny_direct": bool(row.get("cny")), **({"plaza": True} if row.get("plaza") else {}), "sids": sorted(row["sids"]),
                          "uptime": (AV.get(v) or {}).get("uptime"), "name": (SF.get(v) or {}).get("system_name"), "probe": PB.get((v, m)), "reg": (REG.get(v) or ("unknown",))[0]})
         if not rows: continue
         rank = {"explainable": 0, "normal": 1, "premium": 2, "below_bulk": 3, "unsustainable": 4, "far_above": 5}
@@ -421,7 +431,8 @@ def main():
                           "variants": row.get("variants", 1), "variant_names": row.get("variant_names"), "variant_out_range": row.get("variant_out_range"),
                           "time_mult": row.get("time_mult"), "group": row.get("group"), "group_ratio": row.get("group_ratio")})
         mrows.sort(key=lambda x: (0 if x["ratio"] is not None else 1, x["ratio"] or 0))
-        sf = SF.get(v) or {}
+        sf = SF.get(v) or {}; pz = PLAZA.get(v)
+        if pz and pz["ratio"] and v in PRICING_BASIS: sf = dict(sf, price=pz["ratio"])   # 充值比例：站方公开说明 / 站长来信
         sites.append({"domain": v, "name": sf.get("system_name") or r["entity_name"], "site_url": r["site_url"], "first_seen": r["first_seen_at"][:10],
                       "channel": r["first_channel"], "panel": r["panel_kind"], "version": sf.get("version") or r["panel_version"],
                       "cluster": cl, "median": round(med, 3) if med is not None else None, "median_basis": med_basis if med is not None else None,
@@ -431,7 +442,7 @@ def main():
                       # 主流模型（模型账本那 40 个）的中位：全部可比模型的中位会被冷门模型的高价拉偏，并列给出免得误读（2026-10-14 起）
                       "median_core": (lambda cr: round(st.median(cr), 3) if len(cr) >= 3 else None)([x["ratio"] for x in mrows if x.get("ratio") is not None and x["model"] in CORE_MODELS]),
                       "n_core": sum(1 for x in mrows if x.get("ratio") is not None and x["model"] in CORE_MODELS),
-                      "avail": AV.get(v), "facts": sf, "pricing_basis": PRICING_BASIS.get(v), "models": mrows, "pricing_last_ok": (PRICING_LAST_OK.get(v) or "")[:10] or None, "usd_topup": ({"usd": USD_TOPUP[v][0], "source": USD_TOPUP[v][1], "by": USD_TOPUP[v][2]} if v in USD_TOPUP else None), "cny_direct": v in CNY_DIRECT, "register": {"state": (REG.get(v) or ("unknown", None, None))[0], "msg": (REG.get(v) or (None, None, None))[1], "checked": ((REG.get(v) or (None, None, None))[2] or "")[:10]}, "ok_count": sum(1 for x in mrows if x["band"] in ("explainable", "normal")),
+                      "avail": AV.get(v), "facts": sf, **({"plaza": pz} if pz else {}), "pricing_basis": PRICING_BASIS.get(v), "models": mrows, "pricing_last_ok": (PRICING_LAST_OK.get(v) or "")[:10] or None, "usd_topup": ({"usd": USD_TOPUP[v][0], "source": USD_TOPUP[v][1], "by": USD_TOPUP[v][2]} if v in USD_TOPUP else None), "cny_direct": v in CNY_DIRECT, "register": {"state": (REG.get(v) or ("unknown", None, None))[0], "msg": (REG.get(v) or (None, None, None))[1], "checked": ((REG.get(v) or (None, None, None))[2] or "")[:10]}, "ok_count": sum(1 for x in mrows if x["band"] in ("explainable", "normal")),
                       "un_count": sum(1 for x in mrows if x["band"] == "unsustainable"),
                       "probe": {"pairs": sum(1 for x in mrows if x["probe"]), "consistent": sum(1 for x in mrows if x["probe"] and x["probe"]["status"] == "consistent"),
                                 "divergent": sum(1 for x in mrows if x["probe"] and x["probe"]["status"] == "divergent"), "ts": max([x["probe"]["ts"] for x in mrows if x["probe"]] or [""])} if any(x["probe"] for x in mrows) else None})

@@ -13,6 +13,21 @@ import io, os, json
 DISC = "This is an arithmetic ratio. It is not an accusation against the vendor, and a lower public source not yet indexed here may exist."
 
 HTML = {
+"截至 {s}，{s} 公开了 {n} 个模型的按量标价（站内额度），充值比例没有公开，本站暂不折算实付价。": "As of {s}, {s} publishes pay-as-you-go list prices for {n} models (in site credits). Its top-up rate is not public, so we do not convert to a real price yet.",
+"站方没有公开 1 额度收多少钱": "The site does not publish the cost of 1 credit",
+"标价公开 · 充值比例未公开": "List prices public · top-up rate not published",
+"暂不折算": "Not converted yet",
+"站方公开了按量标价，但没公开 1 额度收多少钱，算不出实付": "The site publishes pay-as-you-go list prices but not how much 1 credit costs, so the real price cannot be computed",
+"模型广场免登录可查，暂不折算实付": "Model plaza is public without login; real price not converted yet",
+"站长来信或站方公开说明：每 $1 名义额度收多少元": "From the operator's email or public site text: CNY charged per $1 of credit",
+"这个站公开了按量计费的模型广场，免登录可查：{n} 个模型、{n} 个分组（读取于 {s}）。": "This site publishes a pay-as-you-go model plaza, viewable without login: {n} models, {n} groups (read {s}).",
+"标价用的是站内额度，而 1 额度收多少钱没有公开写明，各站差别很大，所以本站暂不折算实付价，也不参与比价。": "Prices are in site credits, and the cost of 1 credit is not published; it varies widely between sites, so we do not convert to a real price or include it in comparisons yet.",
+"站长可以来信告知充值比例，确认后自动上价。": "Operators can email us the top-up rate; prices are listed once confirmed.",
+"站方模型广场": "Site model plaza",
+"{s} 的模型广场免登录可查，有 {n} 个模型的按量标价（站内额度）。它没有公开 1 额度收多少钱，本站暂不折算实付价。": "{s} has a public model plaza with pay-as-you-go list prices for {n} models (in site credits). It does not publish the cost of 1 credit, so we do not convert to a real price yet.",
+"实付 = 站方标价 × 充值比例 ÷ 汇率。每 $1 额度收 {s} 元，依据：{s}。同一模型在多个公开分组里都有时，本站取倍率最低的按量分组。": "Real price = list price × top-up rate ÷ exchange rate. CNY {s} per $1 of credit, based on: {s}. When a model is in several public groups, we take the pay-as-you-go group with the lowest multiplier.",
+"模型广场单价 × 分组倍率 / 百万 token": "plaza unit price × group multiplier / 1M tokens",
+"站方公开说明或站长来信 · 每 $1 额度收多少元": "site text or operator email · CNY per $1 of credit",
 "Muse 视频": "Muse video",
 "Muse 图像": "Muse image",
 "Vidu 图像（生数）": "Vidu Image (Shengshu)",
@@ -809,6 +824,8 @@ HTML = {
 
 # app.js 字面量子串（按长度降序替换；短词放最后兜底）
 JS = {
+"模型广场单价 × 分组倍率 / 百万 token": "plaza unit price × group multiplier / 1M tokens",
+"站方公开说明或站长来信 · 每 $1 额度收多少元": "site text or operator email · CNY per $1 of credit",
 "换算链</div><dl class=\"kv\"><dt>'+(row.cny_direct?'站方标价<small>人民币 / 百万 token</small></dt><dd>'": "Conversion chain</div><dl class=\"kv\"><dt>'+(row.cny_direct?'Listed price<small>CNY / M tokens</small></dt><dd>'",
 "'面板名义价<small>倍率 × $2 / 百万 token</small></dt><dd>'": "'Panel nominal price<small>multiplier × $2 / M tokens</small></dt><dd>'",
 "× 充值比例<small>'+(row.cny_direct": "× top-up rate<small>'+(row.cny_direct",
