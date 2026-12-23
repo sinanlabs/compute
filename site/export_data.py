@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import db as D
 from core.cost_floor import band
 from core.latest import latest_by_family
+from core.media import is_addon
 from core.modelname import canonical
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -73,6 +74,7 @@ PRICING_BASIS = {}
 
 
 PRICING_LAST_OK = {}   # 站 → 最近一次成功读到定价接口的时间
+USD_DIRECT = set()     # 直接按美元标价的站（kie.ai、api.martllm.com）：实付 = 标价
 CNY_DIRECT = set()     # 人民币直接标价的站（站方标价就是人民币，1 元余额 = 1 元）
 USD_TOPUP = {}         # 美元充值的站 → (每 $1 额度实付美元, 依据, auto|owner)（core/db.usd_topup，2026-11-25 起）
 STALE_DAYS = 7          # 超过这么多天读不到定价接口：旧报价撤下不展示（2026-10-14 起；此前会一直显示几周前的价）
@@ -99,17 +101,22 @@ def relay_rows(db):
         else: eff = r["price"] * float(p) / FX[0]
         # 先按"站 × 站方原名"聚：输入价、输出价必须出自同一个名字（以前按标准名直接覆盖，输入输出可能来自两个名字）
         raw = c.get("raw_name") or r["model"]
+        if is_addon(c.get("spec")): continue      # 加价项不是报价（见 core/media.is_addon）
         key = (r["vendor"], canonical(r["model"]), raw)
         m = variants.setdefault(key, {"vendor": r["vendor"], "model": canonical(r["model"]), "raw": raw,
                                       "in": None, "out": None, "call": None, "sec": None, "nominal_out": None, "nominal_in": None, "price_field": float(p),
                                       "stripe": c.get("panel_stripe_unit_price"), "sids": set(), "as_of": r["valid_from"], "mtype": c.get("model_type"),
                                       "group": c.get("group"), "group_ratio": c.get("group_ratio"), "time_mult": c.get("time_multipliers")})
         side = {"per_mtok_in": "in", "per_mtok_out": "out", "per_call": "call", "per_second": "sec"}[r["unit"]]
+        if side in ("call", "sec"):
+            # 同一个名字有多个规格（kie.ai 一个型号十几个规格，各有各的价）：站点页列最低的一个，写明是哪个、一共几个
+            sp = m.setdefault("specs", {}).setdefault(side, []); sp.append((eff, c.get("spec") or ""))
+            if m[side] is not None and eff >= m[side]: m["sids"].add(r["snapshot_id"]); continue
         m[side] = eff
         if side == "out": m["nominal_out"] = r["price"]
         if side == "in": m["nominal_in"] = r["price"]
         if side in ("call", "sec"): m["nominal_" + side] = r["price"]   # 按次 / 按秒的站方标价（含分组倍率，站内额度）：页面要能和站方页面逐条对上
-        if c.get("usd_direct"): m["usd_direct"] = True
+        if c.get("usd_direct"): m["usd_direct"] = True; USD_DIRECT.add(r["vendor"])
         if c.get("price_from") == "sub2api_plaza":   # Sub2API 公开模型广场（2026-12-21 起）：充值比例来自站方公开说明或站长来信，不是面板字段
             m["plaza"] = True; PRICING_BASIS[r["vendor"]] = {"mode": "sub2api_plaza", "group": "各模型倍率最低的公开按量", "unit": "站内额度"}
         if c.get("cny_direct"): m["cny"] = True; CNY_DIRECT.add(r["vendor"])   # 人民币直接标价（lumdatech.com 等自研站）
@@ -127,6 +134,8 @@ def relay_rows(db):
         rep = dict(lst[0])
         outs = [x["out"] for x in lst if x["out"] is not None]
         rep["variants"] = len(lst)
+        sp = sorted((rep.pop("specs", None) or {}).get("call" if rep["call"] is not None else "sec") or [])
+        if len(sp) > 1 and rep["out"] is None: rep["spec_info"] = {"n": len(sp), "at": sp[0][1], "max": sp[-1][0]}
         if len(lst) > 1:
             rep["variant_names"] = [x["raw"] for x in lst[1:6]]
             if len(outs) > 1: rep["variant_out_range"] = [min(outs), max(outs)]
@@ -320,6 +329,7 @@ def price_changes(db, days=7):
                            FROM offer_norm n JOIN offer_norm o ON o.superseded_by=n.id
                            WHERE n.unit='per_mtok_out' AND abs(n.price-o.price)>1e-9 AND n.valid_from >= datetime('now','-%d days')
                              AND json_extract(o.conditions,'$.raw_name') IS json_extract(n.conditions,'$.raw_name')   -- 换了计价分组也不是变价（口径修正）
+                             AND json_extract(o.conditions,'$.spec') IS json_extract(n.conditions,'$.spec')   -- 规格不同是两样东西
                              AND json_extract(o.conditions,'$.group') IS json_extract(n.conditions,'$.group')   -- 同一个站方原名改价才算；换了个名字不是变价
                            ORDER BY n.valid_from DESC LIMIT 200""" % days):
         out.append({"t": r["valid_from"], "vendor": r["vendor"], "model": canonical(r["model"]), "old": r["old_p"], "new": r["new_p"], "kind": r["vendor_kind"]})
@@ -391,7 +401,7 @@ def main():
             code, label = band(row["ratio"])
             rows.append({"vendor": v, "out": round(row["out"], 3), "in": round(row["in"], 3) if row["in"] is not None else None,
                          "ratio": round(row["ratio"], 4), "band": code, "held": v in HELD, "as_of": row["as_of"][:16],
-                         "nominal_out": row["nominal_out"], "price_field": row["price_field"], "stripe": row["stripe"], "usd_topup": (USD_TOPUP.get(v) or (None,))[0], "cny_direct": bool(row.get("cny")), **({"plaza": True} if row.get("plaza") else {}), "sids": sorted(row["sids"]),
+                         "nominal_out": row["nominal_out"], "price_field": row["price_field"], "stripe": row["stripe"], "usd_topup": (USD_TOPUP.get(v) or (None,))[0], "cny_direct": bool(row.get("cny")), **({"usd_direct": True} if row.get("usd_direct") else {}), **({"plaza": True} if row.get("plaza") else {}), "sids": sorted(row["sids"]),
                          "uptime": (AV.get(v) or {}).get("uptime"), "name": (SF.get(v) or {}).get("system_name"), "probe": PB.get((v, m)), "reg": (REG.get(v) or ("unknown",))[0]})
         if not rows: continue
         rank = {"explainable": 0, "normal": 1, "premium": 2, "below_bulk": 3, "unsustainable": 4, "far_above": 5}
@@ -418,7 +428,7 @@ def main():
         if v in HELD: cl = {"code": "held", "name": "计价方式待核", "help": HELD_WHY.get(v) or "该站全线报价与公开价差距异常，常见原因是面板倍率基数与上游不同。核实前本站只列名义报价，不出比率。"}
         elif med is not None:
             for th, code, name, help_ in CLUSTER:
-                if med < th: cl = {"code": code, "name": name, "help": help_}; break
+                if round(med, 6) < th: cl = {"code": code, "name": name, "help": help_}; break
         mrows = []
         for (vv, m), row in R.items():
             if vv != v: continue
@@ -429,7 +439,7 @@ def main():
                           # 站方面板上看到的标价（站内额度/百万 token，未按充值比例折算）——和站方页面逐条对得上
                           "nom_in": row.get("nominal_in"), "nom_out": row.get("nominal_out"), "nom_call": row.get("nominal_call"), "nom_sec": row.get("nominal_sec"), "usd_direct": row.get("usd_direct"),
                           "variants": row.get("variants", 1), "variant_names": row.get("variant_names"), "variant_out_range": row.get("variant_out_range"),
-                          "time_mult": row.get("time_mult"), "group": row.get("group"), "group_ratio": row.get("group_ratio")})
+                          "time_mult": row.get("time_mult"), **({"spec_info": row["spec_info"]} if row.get("spec_info") else {}), "group": row.get("group"), "group_ratio": row.get("group_ratio")})
         mrows.sort(key=lambda x: (0 if x["ratio"] is not None else 1, x["ratio"] or 0))
         sf = SF.get(v) or {}; pz = PLAZA.get(v)
         if pz and pz["ratio"] and v in PRICING_BASIS: sf = dict(sf, price=pz["ratio"])   # 充值比例：站方公开说明 / 站长来信
@@ -442,7 +452,7 @@ def main():
                       # 主流模型（模型账本那 40 个）的中位：全部可比模型的中位会被冷门模型的高价拉偏，并列给出免得误读（2026-10-14 起）
                       "median_core": (lambda cr: round(st.median(cr), 3) if len(cr) >= 3 else None)([x["ratio"] for x in mrows if x.get("ratio") is not None and x["model"] in CORE_MODELS]),
                       "n_core": sum(1 for x in mrows if x.get("ratio") is not None and x["model"] in CORE_MODELS),
-                      "avail": AV.get(v), "facts": sf, **({"plaza": pz} if pz else {}), "pricing_basis": PRICING_BASIS.get(v), "models": mrows, "pricing_last_ok": (PRICING_LAST_OK.get(v) or "")[:10] or None, "usd_topup": ({"usd": USD_TOPUP[v][0], "source": USD_TOPUP[v][1], "by": USD_TOPUP[v][2]} if v in USD_TOPUP else None), "cny_direct": v in CNY_DIRECT, "register": {"state": (REG.get(v) or ("unknown", None, None))[0], "msg": (REG.get(v) or (None, None, None))[1], "checked": ((REG.get(v) or (None, None, None))[2] or "")[:10]}, "ok_count": sum(1 for x in mrows if x["band"] in ("explainable", "normal")),
+                      "avail": AV.get(v), "facts": sf, **({"plaza": pz} if pz else {}), "pricing_basis": PRICING_BASIS.get(v), "models": mrows, "pricing_last_ok": (PRICING_LAST_OK.get(v) or "")[:10] or None, "usd_topup": ({"usd": USD_TOPUP[v][0], "source": USD_TOPUP[v][1], "by": USD_TOPUP[v][2]} if v in USD_TOPUP else None), "cny_direct": v in CNY_DIRECT, **({"usd_direct": True} if v in USD_DIRECT else {}), "register": {"state": (REG.get(v) or ("unknown", None, None))[0], "msg": (REG.get(v) or (None, None, None))[1], "checked": ((REG.get(v) or (None, None, None))[2] or "")[:10]}, "ok_count": sum(1 for x in mrows if x["band"] in ("explainable", "normal")),
                       "un_count": sum(1 for x in mrows if x["band"] == "unsustainable"),
                       "probe": {"pairs": sum(1 for x in mrows if x["probe"]), "consistent": sum(1 for x in mrows if x["probe"] and x["probe"]["status"] == "consistent"),
                                 "divergent": sum(1 for x in mrows if x["probe"] and x["probe"]["status"] == "divergent"), "ts": max([x["probe"]["ts"] for x in mrows if x["probe"]] or [""])} if any(x["probe"] for x in mrows) else None})

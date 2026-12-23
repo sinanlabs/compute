@@ -44,6 +44,7 @@ def sanity(ratio, evidenced=False):
 
 
 def band(ratio):
+    ratio = round(ratio, 6)      # 2.4 / 6 = 0.39999999999999997，别让浮点误差把整 40% 划到低一档
     for lo, hi, code, label in BANDS:
         if lo <= ratio < hi:
             return code, label

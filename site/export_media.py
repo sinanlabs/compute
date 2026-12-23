@@ -9,7 +9,7 @@ import os, sys, json, statistics as st
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import db as D
 from core.cost_floor import band
-from core.media import canonical, CANON_UNIT, compare, official_refs, media_site_gate, DEFAULT_CLIP, CLIP_SOURCE, parse_version, recent_versions, version_key, version_label, REF_LABEL
+from core.media import canonical, CANON_UNIT, compare, official_refs, media_site_gate, DEFAULT_CLIP, CLIP_SOURCE, is_addon, parse_version, recent_versions, version_key, version_label, REF_LABEL
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,10 +64,11 @@ def main():
         elif p is None: continue
         else: eff = r["price"] * float(p) / fxr["rate"]
         name = c.get("raw_name") or r["model"]
+        if is_addon(c.get("spec")): continue      # 加价项（每张参考图加收、HDR 加价…）不是一次生成的价，不当报价列
         res = compare({"name": name, "unit": r["unit"], "eff_usd": eff, "duration_s": c.get("duration_s"), "spec": c.get("spec")}, refs)
         if res["modality"] not in ("image", "video") or not res.get("family") or res.get("placeholder"): continue
         row = {"site": r["vendor"], "name": name, "unit": r["unit"], "eff": round(eff, 6), "nominal": r["price"], "group": _safe_group(c.get("group")), "group_ratio": c.get("group_ratio"), "price_field": round(float(p), 4), "usd_direct": bool(c.get("usd_direct")), "spec": c.get("spec"), "price_from": c.get("price_from"), "variable_price": bool(c.get("variable_price")),
-               "sids": [r["snapshot_id"]], "as_of": r["valid_from"][:16], "tier": res.get("tier"), "version_note": res.get("version_note")}
+               "sids": [r["snapshot_id"]], "as_of": r["valid_from"][:16], "tier": res.get("tier")}
         val, basis, secs = canonical(res["modality"], res["family"], name, r["unit"], eff, c.get("duration_s"))
         row.update({"val": round(val, 6) if val is not None else None, "val_basis": basis, "val_secs": secs,
                     "canon_unit": CANON_UNIT.get(res["modality"])})
@@ -121,6 +122,9 @@ def main():
         # 版本：每族只主推最新两代，其余标 old 折叠
         # Nano Banana 现役是 2.1 + Pro + 2（2 于 2026-10-29 停用前大部分站还在卖），多主推一代
         recent = recent_versions(fam, [x["name"] for x in lst], k=3 if fam == "nano-banana" else 2, sites=[x["site"] for x in lst])
+        # 最新两代都没有参考价时（Kling 4.5 / 4.0 还没上官方价格页），再展开最新的有参考价的一代，否则主推里一条比率都没有
+        cv = {parse_version(fam, x["name"]) for x in cmp_rows if not x["held"]} - {None}
+        if cv and not cv & set(recent): recent = sorted(set(recent) | {max(cv, key=lambda v: version_key(v, fam))}, key=lambda v: -version_key(v, fam))
         for x in lst:
             v = parse_version(fam, x["name"]); x["version"] = v; x["version_label"] = version_label(fam, v)
             x["recent"] = (v in recent) if v is not None else (len(recent) == 0)

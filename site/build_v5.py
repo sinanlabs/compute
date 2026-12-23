@@ -286,7 +286,7 @@ if(scrim){scrim.addEventListener("click",closeD);document.getElementById("dx").a
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeD();if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){var q=document.getElementById("q");if(q){e.preventDefault();q.focus();}}});
 function snapHtml(sids){var S=D.snaps||{};return (sids||[]).map(function(s){var ev=S[String(s)];if(!ev)return "";return '<div class="snap"><b>快照 #'+ev.id+' · '+esc(ev.source)+'</b>'+esc(ev.url)+'<div style="margin-top:3px;color:var(--ink-3)">'+esc(ev.fetched_at)+' · sha256 '+esc(String(ev.sha256).slice(0,16))+'…</div></div>';}).join("");}
 function helpHtml(code){return '<p style="font-size:14px;line-height:1.7">'+esc((D.label_help||{})[code]||"")+'</p><p style="font-size:12.5px;color:var(--ink-3);margin-top:12px">分档只是算术区间：&lt;15% 不可持续 · 15–40% 低于批量折扣 · 40–75% 说得通 · 75–125% 接近 · 125–300% 高于 · &gt;300% 显著高于。</p>';}
-function relayEvidence(row,m){var f=m.floor;var h='<div class="eyebrow" style="color:var(--ink-3);margin-top:8px">换算链</div><dl class="kv"><dt>'+(row.cny_direct?'站方标价<small>人民币 / 百万 token</small></dt><dd>'+fmt(row.nominal_out)+' CNY':(row.plaza?'站方标价<small>模型广场单价 × 分组倍率 / 百万 token</small></dt><dd>':'面板名义价<small>倍率 × $2 / 百万 token</small></dt><dd>')+fmt(row.nominal_out)+' USD')+'</dd><dt>× 充值比例<small>'+(row.cny_direct?'人民币直接标价 · 1 元余额 = 1 元':row.usd_topup!=null?'美元充值 · $1 额度售价 $'+row.usd_topup+'，按汇率折合成元':row.plaza?'站方公开说明或站长来信 · 每 $1 额度收多少元':'面板 price 字段 · 每 $1 名义额度收多少元'+(row.stripe!=null&&row.stripe!=8?' · 另有 Stripe '+row.stripe:''))+'</small></dt><dd>'+(row.cny_direct?'1 元/1 元':row.price_field+' 元/$1')+'</dd><dt>÷ 汇率<small>USD/CNY · '+esc(D.fx.as_of)+'</small></dt><dd>'+D.fx.rate.toFixed(4)+'</dd><dt class="tot">= 实付</dt><dd class="tot">'+fmt(row.out)+'</dd><dt>÷ 最低公开渠道价<small>'+esc(f.vendor)+'</small></dt><dd>'+fmt(f.out)+'</dd><dt class="tot">= 几成</dt><dd class="tot r '+row.band+'">'+pct(row.ratio)+'</dd></dl><div style="margin:16px 0 8px" class="gcell">'+gauge(row.ratio,row.band)+'<span class="pill '+row.band+'">'+LABEL[row.band]+'</span></div><p style="font-size:13px;color:var(--ink-2);margin:0">'+esc((D.label_help||{})[row.band]||"")+'</p><div class="eyebrow" style="margin-top:18px;color:var(--ink-3)">价格走势 · 美元/百万输出</div><canvas class="hist" data-m="'+esc(m.id)+'" data-v="'+esc(row.vendor)+'" height="130" style="width:100%;height:130px;border-radius:12px;background:var(--ground);margin-top:8px;display:block"></canvas><div class="sub" id="histnote"></div><div class="eyebrow" style="margin-top:18px;color:var(--ink-3)">快照 · 正文按哈希存档，永不覆盖</div>'+snapHtml((row.sids||[]).concat([f.sid,D.fx.sid]))+'<div class="disc">'+DISC+'</div>';return h;}
+function relayEvidence(row,m){var f=m.floor;var h='<div class="eyebrow" style="color:var(--ink-3);margin-top:8px">换算链</div><dl class="kv"><dt>'+(row.cny_direct?'站方标价<small>人民币 / 百万 token</small></dt><dd>'+fmt(row.nominal_out)+' CNY':(row.usd_direct?'站方标价<small>美元 / 百万 token</small></dt><dd>':row.plaza?'站方标价<small>模型广场单价 × 分组倍率 / 百万 token</small></dt><dd>':'面板名义价<small>倍率 × $2 / 百万 token</small></dt><dd>')+fmt(row.nominal_out)+' USD')+'</dd><dt>× 充值比例<small>'+(row.cny_direct?'人民币直接标价 · 1 元余额 = 1 元':row.usd_direct?'直接按美元标价，按当日汇率折合':row.usd_topup!=null?'美元充值 · $1 额度售价 $'+row.usd_topup+'，按汇率折合成元':row.plaza?'站方公开说明或站长来信 · 每 $1 额度收多少元':'面板 price 字段 · 每 $1 名义额度收多少元'+(row.stripe!=null&&row.stripe!=8?' · 另有 Stripe '+row.stripe:''))+'</small></dt><dd>'+(row.cny_direct?'1 元/1 元':row.price_field+' 元/$1')+'</dd><dt>÷ 汇率<small>USD/CNY · '+esc(D.fx.as_of)+'</small></dt><dd>'+D.fx.rate.toFixed(4)+'</dd><dt class="tot">= 实付</dt><dd class="tot">'+fmt(row.out)+'</dd><dt>÷ 最低公开渠道价<small>'+esc(f.vendor)+'</small></dt><dd>'+fmt(f.out)+'</dd><dt class="tot">= 几成</dt><dd class="tot r '+row.band+'">'+pct(row.ratio)+'</dd></dl><div style="margin:16px 0 8px" class="gcell">'+gauge(row.ratio,row.band)+'<span class="pill '+row.band+'">'+LABEL[row.band]+'</span></div><p style="font-size:13px;color:var(--ink-2);margin:0">'+esc((D.label_help||{})[row.band]||"")+'</p><div class="eyebrow" style="margin-top:18px;color:var(--ink-3)">价格走势 · 美元/百万输出</div><canvas class="hist" data-m="'+esc(m.id)+'" data-v="'+esc(row.vendor)+'" height="130" style="width:100%;height:130px;border-radius:12px;background:var(--ground);margin-top:8px;display:block"></canvas><div class="sub" id="histnote"></div><div class="eyebrow" style="margin-top:18px;color:var(--ink-3)">快照 · 正文按哈希存档，永不覆盖</div>'+snapHtml((row.sids||[]).concat([f.sid,D.fx.sid]))+'<div class="disc">'+DISC+'</div>';return h;}
 /* 价格走势小图：匿名看最近 7 天，登录看全部；数据文件本身公开 */
 var HISTC={};
 function drawHist(cv){var m=cv.dataset.m,v=cv.dataset.v;var note=document.getElementById("histnote");
@@ -916,7 +916,7 @@ document.getElementById("sub-go").addEventListener("click",function(){var v=docu
 # ------------------------------------------------------------------ 站点页
 def build_site(s):
     f = s.get("facts") or {}; av = s.get("avail") or {}; cl = s["cluster"]; held = bool(cl and cl["code"] == "held")
-    price = ("%s 元 / $1" % f["price"] + ((" · Stripe %s" % f["stripe"]) if f.get("stripe") not in (None, 8) else "")) if f.get("price") is not None else "未暴露"
+    price = ("%s 元 / $1" % f["price"] + ((" · Stripe %s" % f["stripe"]) if f.get("stripe") not in (None, 8) else "")) if f.get("price") is not None else ("美元直标" if s.get("usd_direct") else "未暴露")
     sv = s.get("survive") or {}
     svn = ""
     if sv:
@@ -950,7 +950,7 @@ def build_site(s):
                 ("%s · %d 次探测 · 节点 %s%s" % (("延迟 p50 %dms" % av["ttfb_p50"]) if av.get("ttfb_p50") else "本站无成功样本，失败原因见下", av["n"], D["probe_node"], "；样本不足 10 次，只作参考" if av["n"] < 10 else "")))), "t" if s.get("dead") else ""),
         ("在卖模型", str(s["n_models"]) if s["n_models"] else str(s["plaza"]["models"]) if s.get("plaza") else "—", ("说得通 %d · 低于成本下限 %d" % (s["ok_count"], s["un_count"])) if (s["n_models"] and not held) else ("只列名义报价" if held else ("模型广场免登录可查，暂不折算实付" if s.get("plaza") else "套餐制 · 模型清单需登录" if s.get("panel") == "sub2api" else "定价接口未公开，暂无报价")), ""),
         *pb_fact, *gu_fact,
-        ("充值比例", price, "站长来信或站方公开说明：每 $1 名义额度收多少元" if ((s.get("plaza") or {}).get("ratio") and s["n_models"]) else "站方没有公开 1 额度收多少钱" if s.get("plaza") else "面板 price 字段：每 $1 名义额度收多少元", "t"),
+        ("充值比例", price, "站长来信或站方公开说明：每 $1 名义额度收多少元" if ((s.get("plaza") or {}).get("ratio") and s["n_models"]) else "站方没有公开 1 额度收多少钱" if s.get("plaza") else "站方直接按美元标价，不用折算" if s.get("usd_direct") else "面板 price 字段：每 $1 名义额度收多少元", "t"),
         ("一致性探针", ("%d / %d 一致" % (s["probe"]["consistent"], s["probe"]["pairs"])) if s.get("probe") else "—",
          ("用本站 Key 测 %d 个模型的 token 计数，与同模型其他渠道比对 · %s" % (s["probe"]["pairs"], s["probe"]["ts"])) if s.get("probe") else "尚未用 Key 探测；只有拿到该站 Key 才能测", "" if s.get("probe") else "t"),
         ("能力抽样", ("%d 个模型 · 低于中位 %d" % (len([r for r in s["models"] if (r.get("probe") or {}).get("cap")]), len([r for r in s["models"] if ((r.get("probe") or {}).get("cap") or {}).get("status") == "below"]))) if any((r.get("probe") or {}).get("cap") for r in s["models"]) else "—",
@@ -980,7 +980,7 @@ def build_site(s):
             mid = '<td class="num">%s</td><td><span class="gcell">%s<span class="r %s">%s</span></span></td><td><span class="pill %s">%s</span><button class="help" data-help="%s" aria-label="解释">?</button>%s</td>' % (fmt(r["floor_out"]), gauge_html(r["ratio"], r["band"]), r["band"], pct(r["ratio"]), r["band"], LABEL[r["band"]], r["band"], probe_html(r.get("probe")))
         # 站方面板标价（站内额度，未折算）：读者拿去和站方页面逐条对照用
         nom = r.get("nom_out") if r["out"] is not None else None
-        nom_html = ('<span class="asf">站方标价 $%s / 百万输出（站内额度）</span>' % fmt(nom)) if nom is not None else ""
+        nom_html = ('<span class="asf">站方标价 $%s / 百万输出（%s）</span>' % (fmt(nom), "美元直标" if r.get("usd_direct") else "站内额度")) if nom is not None else ""
         if r["out"] is None and (r.get("nom_call") is not None or r.get("nom_sec") is not None):
             # 按次 / 按秒（图像、视频）：以前只写折算后的实付，读者拿站方页面上的「$0.004 / 请求」来对，怎么都对不上（2026-10-24 冰哥抽检）
             nom_ = r.get("nom_call") if r["call"] is not None else r.get("nom_sec")
@@ -993,6 +993,8 @@ def build_site(s):
             vr = r.get("variant_out_range")
             notes.append("该站同一模型另有 %d 个名字（%s%s）%s" % (r["variants"] - 1, "、".join(esc(x) for x in (r.get("variant_names") or [])[:3]), " 等" if r["variants"] - 1 > 3 else "",
                          ("，输出实付 $%s–$%s" % (fmt(vr[0]), fmt(vr[1]))) if vr and abs(vr[1] - vr[0]) > 1e-9 else "，价格相同"))
+        si = r.get("spec_info")
+        if si: notes.append("共 %d 个规格，此处是最低的一个（%s），最高 $%s" % (si["n"], esc(si["at"] or "默认"), fmt(si["max"])))
         tmn = r.get("time_mult") or []
         if tmn:
             notes.append("%s %s 价格 ×%s，此处为平时价" % ("北京时间" if all(t[0] == "Asia/Shanghai" for t in tmn) else "站方时区",
@@ -1014,7 +1016,7 @@ def build_site(s):
                ('<div class="callout" style="margin-top:14px">这个站的定价接口自 %s 之后再没能读取（未公开、需要登录或接口故障），超过 7 天的旧报价已撤下，不再当作在售价格展示；恢复读取后自动重新上架。可达性与面板事实仍每小时更新。</div>' % esc(s["pricing_last_ok"])) if s.get("pricing_last_ok") else
                '<div class="callout" style="margin-top:14px">这个站的定价接口未公开或需要登录，本站暂无它的报价。可达性与面板事实仍每小时更新。</div>')
     tbl = ('<section class="card rise" style="margin-top:16px;--i:3"><div class="pad" style="padding-bottom:6px"><h2 class="sec">它卖的模型与实付价</h2><p class="lead">%s</p></div><div class="tablewrap"><table><thead><tr><th>模型</th><th class="num">实付</th><th class="num">参考价</th><th>实付是参考价的几成</th><th>怎么看</th><th class="num">证据</th></tr></thead><tbody>%s</tbody></table></div><div class="tfoot"><span>%s</span></div></section>'
-           % ("计价方式待核：只列名义报价换算的实付，不出比率、不分档。" if held else "实付 = 站方标价 × 充值比例 ÷ 汇率（%s），即真金白银每百万 token（图像、视频为每次、每秒）花多少美元；站方标价是面板上显示的站内额度价，可在站方页面逐条核对（站方页面默认可能展示会员分组价，本站取 %s 分组）。参考价取官方与公开市场最低；几成 = 实付 ÷ 参考价。" % (
+           % ("计价方式待核：只列名义报价换算的实付，不出比率、不分档。" if held else "实付 = 站方标价：这个站直接按美元标价，不用按充值比例折算，可在站方页面逐条核对。参考价取官方与公开市场最低；几成 = 实付 ÷ 参考价。" if s.get("usd_direct") else "实付 = 站方标价 × 充值比例 ÷ 汇率（%s），即真金白银每百万 token（图像、视频为每次、每秒）花多少美元；站方标价是面板上显示的站内额度价，可在站方页面逐条核对（站方页面默认可能展示会员分组价，本站取 %s 分组）。参考价取官方与公开市场最低；几成 = 实付 ÷ 参考价。" % (
                 ("人民币直接标价，站长来信确认：站方标价就是人民币价，1 元余额 = 1 元 · 汇率 %.2f" % D["fx"]["rate"]) if s.get("cny_direct") else
                 ("美元充值，%s：$1 额度售价 $%s，折合 %s 元 / $1 · 汇率 %.2f" % ("站长来信确认" if s["usd_topup"].get("by") == "owner" else "面板公开设置", fmt(s["usd_topup"]["usd"]), fmt(s["usd_topup"]["usd"] * D["fx"]["rate"]), D["fx"]["rate"])) if s.get("usd_topup") else
                 ("%s 元 / $1 · 汇率 %.2f" % (fmt((s.get("facts") or {}).get("price")), D["fx"]["rate"])) if (s.get("facts") or {}).get("price") else "按面板充值比例", _safe_snip((s.get("pricing_basis") or {}).get("group") or "default") or "站方默认"), "".join(rows), DISCLAIMER)) if s["n_models"] else ""   # 分组名是站方原文，含禁用词时不转载
@@ -1032,7 +1034,7 @@ def build_site(s):
     summary_html = '<p class="lead rise" style="--i:0.5;margin:4px 0 14px">%s</p>' % "".join("<span>%s</span>" % esc(x) for x in sum_parts)
     qa = []
     if ex:
-        qa.append(("%s 卖哪些模型、实际多少钱？" % dom, "截至 %s，%s 有 %d 个模型有报价。以 %s 为例：站方标价每百万输出 $%s（站内额度），按 %s 的充值比例和 %.2f 的汇率折算，实付 $%s，是参考价的 %s。" % (
+        qa.append(("%s 卖哪些模型、实际多少钱？" % dom, "截至 %s，%s 有 %d 个模型有报价，直接按美元标价。以 %s 为例：每百万输出 $%s，是参考价的 %s。" % (GEN_DATE, dom, s["n_models"], ex["name"], fmt(ex["out"]), pct(ex["ratio"])) if s.get("usd_direct") else "截至 %s，%s 有 %d 个模型有报价。以 %s 为例：站方标价每百万输出 $%s（站内额度），按 %s 的充值比例和 %.2f 的汇率折算，实付 $%s，是参考价的 %s。" % (
             GEN_DATE, dom, s["n_models"], ex["name"], fmt(ex.get("nom_out")) if ex.get("nom_out") is not None else "—", price, D["fx"]["rate"], fmt(ex["out"]), pct(ex["ratio"]))))
     elif priced:
         qa.append(("%s 卖哪些模型、实际多少钱？" % dom, "截至 %s，%s 有 %d 个模型有报价，本页表格逐个列出站方标价与折算后的实付。" % (GEN_DATE, dom, s["n_models"])))

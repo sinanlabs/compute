@@ -833,6 +833,8 @@ JS = {
 "'面板名义价<small>倍率 × $2 / 百万 token</small></dt><dd>'": "'Panel nominal price<small>multiplier × $2 / M tokens</small></dt><dd>'",
 "× 充值比例<small>'+(row.cny_direct": "× top-up rate<small>'+(row.cny_direct",
 "'人民币直接标价 · 1 元余额 = 1 元'": "'priced in CNY · ¥1 of balance = ¥1'",
+"'站方标价<small>美元 / 百万 token</small></dt><dd>'": "'Listed price<small>USD / M tokens</small></dt><dd>'",
+"'直接按美元标价，按当日汇率折合'": "'priced in USD, shown in CNY at the FX rate'",
 "'1 元/1 元'": "'¥1 per ¥1'",
 "' 元/$1')+'</dd><dt>÷ 汇率<small>": "' CNY/$1')+'</dd><dt>÷ FX rate<small>",
 "× 充值比例<small>'+(row.usd_topup": "× top-up rate<small>'+(row.usd_topup",
