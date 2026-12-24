@@ -1032,5 +1032,8 @@
 "按 {s} 的测量，本站的六道测评门槛里它全部通过。主流模型的实付中位是参考价的 {s}。本站只列测量值，不下结论；没过某一道不等于有问题。": "As measured on {s}, it passes all six of our review checks. The median effective price of mainstream models is {s} of the reference price. We only list measurements and draw no conclusion; missing one check does not mean something is wrong.",
 "看全部中转站测评 →": "See all relay site reviews →",
 "价格说得通": "Plausible price",
-"有公开报价": "Public quotes"
+"有公开报价": "Public quotes",
+"司南实验室 Sinan Lab：AI 中转站测评、机器人评测，中立实测": "Sinan Lab: independent measurements of AI API relay sites and robots",
+"司南实验室：每天实测 {n} 家 AI API 中转站的实付价、可用率和延迟，并收录 {n} 个开源具身模型和机器人评测。每个数字带来源，不收任何被测方的钱，不给推荐。": "Sinan Lab measures the effective price, uptime and latency of {n} AI API relay sites daily, and tracks {n} open embodied models plus robot reviews. Every number has a source. No money from any measured party, no recommendations.",
+"AI 中转站测评与实付比价": "AI relay site reviews and effective prices"
 }
