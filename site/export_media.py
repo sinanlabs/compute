@@ -173,6 +173,8 @@ def main():
         if r: snapmeta[str(sid)] = dict(r)
     r = db.execute("SELECT id, source, url, fetched_at, sha256 FROM source_snapshot WHERE id=?", (fxr["snapshot_id"],)).fetchone()
     if r: snapmeta[str(r["id"])] = dict(r)
+    for f in out["image"]:   # 图像、视频两边都有「其他 / 未归族」，网址不能共用一个，否则后写的页面盖掉先写的
+        if f["family"] == "generic": f["family"] = "generic-image"
     data = {"generated_at": D.now8(), "fx": {"rate": fxr["rate"], "as_of": fxr["as_of"], "sid": fxr["snapshot_id"]}, "held_sites": sorted(HELD),
             "image": out["image"], "video": out["video"], "snaps": snapmeta,
             "stats": {"image_rows": sum(f["n_rows"] for f in out["image"]), "video_rows": sum(f["n_rows"] for f in out["video"]),
