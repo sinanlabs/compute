@@ -1,11 +1,58 @@
-# Sinan Compute · 司南·算力
+# 中转站测评 · AI API 中转站实付价、可用率、延迟实测（司南 Sinan Compute）
 
-**Effective-price comparison and reachability measurement for model API relay sites.**
-中转站实付比价与可达性测量 —— 每个数字都能点开抓取快照。
+**每天测量全部收录的 AI 中转站：Claude、GPT、Gemini、DeepSeek 的 API 实付价和官方价逐条对比，附可用率、延迟和模型检测。不收被测方的钱，每个数字都能点开抓取快照。**
+Daily measured reviews of AI API relay sites: effective price, uptime and latency, with every number linked to a hashed snapshot. [English site](https://compute.sinanlab.com/en/ceping)
+
+🔎 [中转站测评](https://compute.sinanlab.com/ceping) · 🧭 [中转站大全](https://compute.sinanlab.com/sites) · 🏆 [中转站排行榜](https://compute.sinanlab.com/rank) · 🧪 [中转站检测工具](https://compute.sinanlab.com/check)
 
 🌐 https://compute.sinanlab.com · 🇬🇧 https://compute.sinanlab.com/en/ · 📡 [RSS](https://compute.sinanlab.com/feed.xml) · 🧾 [Methodology](https://compute.sinanlab.com/method) · 📦 [Raw data](https://compute.sinanlab.com/data_v2.json)
 
 [![司南 Token 价格指数](https://compute.sinanlab.com/badge/price-index.svg)](https://compute.sinanlab.com/price-index)
+
+<!-- ceping:start -->
+## 中转站测评（2026-12-24，每天自动更新）
+
+收录 **2,426** 家 AI API 中转站，按六道公开门槛逐层筛：
+
+| 门槛 | 过了的站 |
+|---|---:|
+| 全部收录 | 2,426 |
+| 有公开报价（定价接口能读到，不用登录） | 728 |
+| 计价方式清楚（充值比例和倍率能换算成实付） | 694 |
+| 主流模型够比（至少 8 个主流模型能和参考价比） | 555 |
+| 价格说得通（实付中位在参考价的 40%–125%） | 62 |
+| 24 小时可达 99%（过去 24 小时的探测里至少 99% 能连上） | 51 |
+| 新用户能注册（注册页开放，不用邀请码） | 39 |
+
+六道全过的 39 家里，按主流模型实付中位从低到高排前 20。这是测量顺序，不构成推荐；没过门槛也不等于有问题。
+
+| 中转站 | 实付是参考价的 | 在卖模型 | 24 小时可达 | 延迟 p50 |
+|---|---:|---:|---:|---:|
+| [apidock.ai](https://compute.sinanlab.com/s/apidock.ai) APIDOCK | 40% | 23 | 100% | 1317 ms |
+| [cliprelayai.com](https://compute.sinanlab.com/s/cliprelayai.com) ClipRelay AI | 42% | 77 | 100% | 1763 ms |
+| [onenode.space](https://compute.sinanlab.com/s/onenode.space) OneNode API | 48% | 30 | 100% | 2074 ms |
+| [xinsuanai.com](https://compute.sinanlab.com/s/xinsuanai.com) 芯算AI | 50% | 439 | 100% | 2117 ms |
+| [sta1n.ai](https://compute.sinanlab.com/s/sta1n.ai) STA1N API | 50% | 107 | 100% | 1414 ms |
+| [aigcbest.top](https://compute.sinanlab.com/s/aigcbest.top) 钱多多 API | 52% | 632 | 100% | 1432 ms |
+| [fastsubs.org](https://compute.sinanlab.com/s/fastsubs.org) FastSubs | 54% | 36 | 100% | 2063 ms |
+| [tokhubs.com](https://compute.sinanlab.com/s/tokhubs.com) TokHubs Nexus | 59% | 52 | 100% | 1796 ms |
+| [runapi.co](https://compute.sinanlab.com/s/runapi.co) Run API | 60% | 168 | 100% | 1512 ms |
+| [aitokenyes.com](https://compute.sinanlab.com/s/aitokenyes.com) 1024Token | 65% | 38 | 100% | 1722 ms |
+| [moonapix.com](https://compute.sinanlab.com/s/moonapix.com) 月灵API | 71% | 173 | 100% | 2207 ms |
+| [codebloom.club](https://compute.sinanlab.com/s/codebloom.club) codebloom | 76% | 70 | 100% | 1323 ms |
+| [yizhinengai.com](https://compute.sinanlab.com/s/yizhinengai.com) 宜智 AI | 76% | 18 | 100% | 1428 ms |
+| [tempools.com](https://compute.sinanlab.com/s/tempools.com) TokenByte | 87% | 79 | 100% | 1968 ms |
+| [passion8.cc](https://compute.sinanlab.com/s/passion8.cc) Passion8 API | 87% | 30 | 100% | 1378 ms |
+| [tokex.vip](https://compute.sinanlab.com/s/tokex.vip) Tokex | 91% | 14 | 100% | 1670 ms |
+| [openai-labs.com](https://compute.sinanlab.com/s/openai-labs.com) Ai实验室 | 92% | 131 | 100% | 1452 ms |
+| [zen-ai.top](https://compute.sinanlab.com/s/zen-ai.top) | 92% | 146 | 100% | 2320 ms |
+| [clawrouter.com](https://compute.sinanlab.com/s/clawrouter.com) ClawRouter | 98% | 79 | 100% | 1390 ms |
+| [codaya.ai](https://compute.sinanlab.com/s/codaya.ai) Codaya | 100% | 47 | 100% | 1563 ms |
+
+完整名单和可开关的门槛：[中转站测评](https://compute.sinanlab.com/ceping)。按模型看：[Claude 中转站](https://compute.sinanlab.com/ceping/claude)、[GPT 中转站](https://compute.sinanlab.com/ceping/gpt)、[Gemini 中转站](https://compute.sinanlab.com/ceping/gemini)、[DeepSeek 中转站](https://compute.sinanlab.com/ceping/deepseek)、[GLM 中转站](https://compute.sinanlab.com/ceping/glm)、[Grok 中转站](https://compute.sinanlab.com/ceping/grok)、[Qwen 中转站](https://compute.sinanlab.com/ceping/qwen)、[MiniMax 中转站](https://compute.sinanlab.com/ceping/minimax)。
+<!-- ceping:end -->
+
+## 其他数据 / More data
 
 | | |
 |---|---|
@@ -36,9 +83,9 @@ Every ratio is then placed in an arithmetic band (below cost floor / below bulk 
 
 | | |
 |---|---|
-| Relay sites indexed | 900+ (confirmed by panel fingerprint; 300+ with public pricing) |
+| Relay sites indexed | 2,400+ (confirmed by panel fingerprint; 700+ with public pricing) |
 | Models tracked | 40 text models + 27 image/video families |
-| Quotes | 14,000+ effective prices, refreshed nightly |
+| Quotes | 110,000+ effective prices, refreshed nightly |
 | Reachability | hourly probe, 24h uptime + p50 latency per site |
 | Consistency probe | 12 fixed prompts per model, token-count fingerprint compared across sites |
 | Evidence | every number links to a sha256-hashed fetch snapshot |
@@ -53,7 +100,7 @@ Every ratio is then placed in an arithmetic band (below cost floor / below bulk 
 
 | Endpoint | Content |
 |---|---|
-| `/data_v2.json` | model ledger, 900+ sites, snapshot index, FX rate |
+| `/data_v2.json` | model ledger, 2,400+ sites, snapshot index, FX rate |
 | `/media.json` | image / video quotes vs official prices |
 | `/history/<model>.json` | price history per model |
 | `/feed.xml` | daily price changes + new sites |

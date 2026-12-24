@@ -11,6 +11,7 @@ from __future__ import unicode_literals
 import os, io, json, re, shutil, html as H
 from rank_seo import rank_metadata
 import duo
+import ceping   # /ceping 中转站测评（总页 + 按模型家族）
 try:
     import markdown
 except Exception:
@@ -472,6 +473,7 @@ ICONS = {
     "sites": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     "media": '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
     "rank": '<path d="M8 21h8M12 17v4M6 3h12v5a6 6 0 0 1-12 0z"/><path d="M6 5H3v2a3 3 0 0 0 3 3M18 5h3v2a3 3 0 0 1-3 3"/>',
+    "ceping": '<path d="M4 5h16l-6.4 7.6V19l-3.2-1.8v-4.6z"/>',
     "check": '<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>',
     "pindex": '<path d="M3 17l5-6 4 3 4-5 5 4"/><path d="M3 21h18"/>',
     "gpu": '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 10h3v4H8zM13 10h3v4h-3zM2 9v6M22 9v6"/>',
@@ -486,7 +488,7 @@ ICONS = {
     "data": '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/>',
 }
 
-CSS += duo.CSS; APP_JS += "\n" + duo.JS   # 产品切换器（算力 | 机器人）
+CSS += duo.CSS + ceping.CSS; APP_JS += "\n" + duo.JS   # 产品切换器（算力 | 机器人）
 
 import hashlib as _hl
 # ---------- 主题：SINAN_THEME=coast（三色：深蓝 #457ea9 · 沙金 #d4bc95 · 浅蓝 #cce0f4）----------
@@ -540,7 +542,7 @@ def shell(title, desc, path, body, active="", page="", crumbs=None, extra_head="
     st = D["stats"]
     canonical = BASE + path
     nav = "".join('<a class="nav%s" href="%s"><svg viewBox="0 0 24 24">%s</svg>%s%s</a>' % (" on" if active == k else "", h, ICONS[k], lbl, ('<span class="badge">%s</span>' % b) if b else "")
-                  for k, h, lbl, b in [("home", "/", "模型账本", str(len(D["models"]))), ("sites", "/sites", "中转站", str(st["confirmed"])), ("media", "/media", "图像 · 视频", ""), ("rank", "/rank", "司南榜", ""), ("pindex", "/price-index", "Token 价格指数", ""), ("gpu", "/gpu", "算力租赁", ""), ("report", "/report", "月报", ""), ("check", "/check", "测试模型真伪", ""), ("life", "/survival", "站点存续", ""), ("verify", "/verify", "申请核验", "")])
+                  for k, h, lbl, b in [("home", "/", "模型账本", str(len(D["models"]))), ("ceping", "/ceping", "中转站测评", ""), ("sites", "/sites", "中转站大全", str(st["confirmed"])), ("media", "/media", "图像 · 视频", ""), ("rank", "/rank", "中转站排行榜", ""), ("pindex", "/price-index", "Token 价格指数", ""), ("gpu", "/gpu", "算力租赁", ""), ("report", "/report", "月报", ""), ("check", "/check", "中转站检测工具", ""), ("life", "/survival", "站点存续", ""), ("verify", "/verify", "申请核验", "")])
     nav2 = "".join('<a class="nav%s" href="%s"><svg viewBox="0 0 24 24">%s</svg>%s</a>' % (" on" if active == k else "", h, ICONS[k], lbl)
                    for k, h, lbl in [("method", "/method", "口径与定义"), ("api", "/api-docs", "开放数据与接口"), ("gov", "/governance", "指数治理"), ("fix", "/corrections", "修正日志"), ("press", "/press", "媒体与研究者")])
     crumb = '<div class="crumb"><a href="https://sinanlab.com">← 司南实验室</a>%s</div>' % "".join(" › " + ('<a href="%s">%s</a>' % (c[1], esc(c[0])) if len(c) > 1 and c[1] else esc(c[0])) for c in (crumbs or []))
@@ -549,7 +551,7 @@ def shell(title, desc, path, body, active="", page="", crumbs=None, extra_head="
                ld=("".join('<script type="application/ld+json">%s</script>' % json.dumps(x, ensure_ascii=False).replace("</", "<\\/") for x in (jsonld or []))))
     search = '<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA0B8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="查一个站（toapis.cn）或一个模型（DeepSeek V4），回车" list="qlist"><datalist id="qlist"></datalist><kbd>/</kbd></label>'
     asof = '<div class="asof"><i></i><span>数据 %s · USD/CNY %.2f</span></div>' % (D["generated_at"][:16].replace("T", " "), D["fx"]["rate"])
-    footer = SUBSCRIBE_BOX + u"""<div class="brandband"><img src="/brand/sinanlab-lockup.png" srcset="/brand/sinanlab-lockup@2x.png 2x" width="480" height="123" alt="SinanLab · 司南实验室" loading="lazy"><span>方向清晰，判断有据。</span></div><footer class="ft"><div class="in"><span>© 2026 Sinan Lab · 司南实验室</span><a href="https://sinanlab.com/constitution">为什么可信</a><a href="https://sinanlab.com/disclosure">收入透明</a><a href="https://github.com/sinanlabs/compute" rel="noopener">GitHub</a><a href="https://sinanlab.com/privacy">隐私政策</a><a href="https://sinanlab.com/disclaimer">免责声明</a><a href="/method">方法论</a><a href="/method#data">数据下载</a><a href="https://sinanlab.com/">母站 sinanlab.com</a><a href="mailto:hello@sinanlab.com">hello@sinanlab.com</a><span style="margin-left:auto">每个数字可追溯来源 · 不收任何被测渠道的钱</span></div></footer>"""
+    footer = SUBSCRIBE_BOX + u"""<div class="brandband"><img src="/brand/sinanlab-lockup.png" srcset="/brand/sinanlab-lockup@2x.png 2x" width="480" height="123" alt="SinanLab · 司南实验室" loading="lazy"><span>方向清晰，判断有据。</span></div><footer class="ft"><div class="in"><span>© 2026 Sinan Lab · 司南实验室</span><a href="/ceping">中转站测评</a><a href="https://sinanlab.com/constitution">为什么可信</a><a href="https://sinanlab.com/disclosure">收入透明</a><a href="https://github.com/sinanlabs/compute" rel="noopener">GitHub</a><a href="https://sinanlab.com/privacy">隐私政策</a><a href="https://sinanlab.com/disclaimer">免责声明</a><a href="/method">方法论</a><a href="/method#data">数据下载</a><a href="https://sinanlab.com/">母站 sinanlab.com</a><a href="mailto:hello@sinanlab.com">hello@sinanlab.com</a><span style="margin-left:auto">每个数字可追溯来源 · 不收任何被测渠道的钱</span></div></footer>"""
     drawer = u"""<div class="scrim" id="scrim"></div><aside class="drawer" id="drawer" role="dialog" aria-modal="true"><button class="x" id="dx" aria-label="关闭">×</button><div class="eyebrow" id="deye" style="color:var(--p)">证据链</div><h3 id="dtitle"></h3><div id="dbody"></div></aside>"""
     rail = tpl(u"""<aside class="rail"><a class="brand" href="/"><span class="mark"></span><div><b>Sinan Compute</b><small>司南·算力 · SINAN LAB</small></div></a>{{duo}}<div class="navs"><div class="sect">测量</div>{{nav}}<div class="sect">底层</div>{{nav2}}</div></aside>""", nav=nav, nav2=nav2, duo=duo.HTML + (duo.ARRIVE if page == "index" else ""))
     return head + '<div class="app">' + rail + '<div class="main"><div class="top">' + (search if page != "index" else search) + asof + '<div class="auth" id="auth"></div></div>' + (crumb if crumbs else "") + body + footer + '</div></div>' + drawer + '<script src="/assets/app.js?v=%s" defer></script><script>try{if(location.pathname==="/"&&/[?&]code=/.test(location.search)&&/[?&]state=/.test(location.search)){fetch("/api/x/callback"+location.search).then(function(r){return r.json();}).then(function(j){document.body.insertAdjacentHTML("afterbegin","<div style=\\"position:fixed;top:0;left:0;right:0;z-index:99;background:#07070B;color:#F5F5F7;padding:12px 18px;font-size:14px\\">"+(j.ok?"X 授权完成，令牌已保存。可以关掉这个页面。":"X 授权失败："+(j.error||"")+(j.detail?" "+JSON.stringify(j.detail).slice(0,160):""))+"</div>");history.replaceState(null,"","/");});}}catch(e){};try{var _l=document.documentElement.lang==="en"?"en":"zh";fetch("/api/hit?t=pv&l="+_l+"&p="+encodeURIComponent(location.pathname),{method:"POST"});if(!sessionStorage.getItem("sess")){sessionStorage.setItem("sess","1");fetch("/api/hit?t=sess&l="+_l,{method:"POST"});}var _pg=location.pathname.replace(/^\/en(?=\/|$)/,"")||"/";var _bp=_pg==="/"?"home":(_pg.indexOf("/rank")===0?"rank":_pg.indexOf("/report")===0?"report":_pg.indexOf("/price-index")===0?"index":"");if(_bp&&"IntersectionObserver" in window){var _els=_bp==="home"?document.querySelectorAll(".rkmini .card"):document.querySelectorAll("section.card");var _seen={},_tm={}; function _title(el){var h=el.querySelector("h4,h2.sec,h2");return h?h.textContent.trim().slice(0,40):"";} var _io=new IntersectionObserver(function(es){es.forEach(function(e){var k=_title(e.target);if(!k)return;if(e.intersectionRatio>=0.5){if(!_seen[k]&&!_tm[k])_tm[k]=setTimeout(function(){_seen[k]=1;fetch("/api/hit?t=board&k="+encodeURIComponent(_bp+":"+k),{method:"POST"});},1500);}else if(_tm[k]){clearTimeout(_tm[k]);_tm[k]=null;}});},{threshold:[0.5]}); _els.forEach(function(el){if(_title(el))_io.observe(el);}); document.addEventListener("click",function(ev){var a=ev.target.closest?ev.target.closest("a"):null;if(!a)return;var sec=a.closest(_bp==="home"?".rkmini .card":"section.card");if(!sec)return;var k=_title(sec);if(k)fetch("/api/hit?t=boardclick&k="+encodeURIComponent(_bp+":"+k),{method:"POST",keepalive:true});});}}catch(e){};try{var _h=document.referrer?new URL(document.referrer).hostname:"";var _own=/(^|\\.)sinanlab\\.com$/;if(!_h||_own.test(_h)){var _u=new URLSearchParams(location.search).get("utm_source")||"";_h=_u.toLowerCase().replace(/[^a-z0-9.\\-]/g,"").slice(0,60);}if(_h&&!_own.test(_h)&&!sessionStorage.getItem("ref"))fetch("/api/hit?r="+encodeURIComponent(_h)+"&p="+encodeURIComponent(location.pathname),{method:"POST"}).then(function(){sessionStorage.setItem("ref","1");});}catch(e){}</script>%s</body></html>' % (_asset_v(), scripts)   # 版本号按内容算：同一天部署两次也不会让访客拿到旧脚本（2026-10-24 改，此前按日期）
@@ -635,9 +637,9 @@ def build_index():
              "model_index": [{"id": m["id"], "name": m["name"]} for m in D["models"]]}
     body = tpl(u"""
 <section class="hero rise" style="--i:1"><canvas class="stars" id="stars"></canvas><canvas id="gl"></canvas><div class="scrim"></div>
-<div class="txt"><div class="eyebrow">实付比率 · 司南榜每周出刊 · 一致性检测 · 用你的 Key 自测</div><h1>看清算力，<br>才好买算力。</h1>
+<div class="txt"><h1><span class="eyebrow" style="display:block;font-weight:500;margin-bottom:10px">AI 中转站测评与比价</span>看清算力，<br>才好买算力。</h1>
 <p>我们把 <span class="mono">{{n}}</span> 个中转站的实付价，对着官方与公开市场价逐条算成比率；再用自己的 Key 做可达、一致性、能力三层检测，每周出一期司南榜。每个数字都能点开看来源。不收任何被测渠道的钱，也不替你判断。</p>
-<div class="cta"><a class="btn w" href="#ledger">查一个模型</a><a class="btn g" href="/rank">看司南榜</a><a class="btn g" href="/check">用我的 Key 自测</a></div></div>
+<div class="cta"><a class="btn w" href="#ledger">查一个模型</a><a class="btn g" href="/ceping">看中转站测评</a><a class="btn g" href="/rank">看司南榜</a><a class="btn g" href="/check">用我的 Key 自测</a></div></div>
 <div class="stat"><b data-count="{{quotes_raw}}">{{quotes}}</b><small>条实付报价 · 24h 内</small></div><div class="tag">地球影像 NASA BLUE MARBLE · BLACK MARBLE<br>实时大气散射 · 拖动转动地球</div></section>
 <div class="kpis">{{kpis}}</div>
 {{pledge}}
@@ -661,7 +663,7 @@ def build_index():
 <noscript><div class="notice" style="margin-top:18px">本页的模型切换、证据抽屏需要 JavaScript。上面的表格是默认模型 {{dmname}} 的静态版本；全部站点见 <a href="/sites">站点总表</a>。</div></noscript>
 <script id="d" type="application/json">{{data}}</script>""",
         n=st["confirmed"], quotes=format(st["quotes"], ","), quotes_raw=st["quotes"], kpis=kpi_html, week=esc(RK.get("week", "")), rkmini=rkmini, det=det, pistrip=pistrip, pledge=PLEDGE, mlinks="".join('<a href="/m/%s">%s</a>' % (esc(m["id"]), esc(m["name"])) for m in D["models"]), chips="".join(chips), rows=ssr_ledger_rows(dm), disc=DISCLAIMER, tiles=tiles_html, feed=feed_html, dmname=esc(dm["name"]), data=jsdata(light))
-    desc = "司南实验室出品。%d 个中转站的模型 API 实付价对着官方与公开市场价逐条算成比率，%s 条报价，每个数字可追溯抓取快照。不收任何被测渠道的钱。" % (st["confirmed"], format(st["quotes"], ","))
+    desc = "司南实验室每天实测 %d 家 AI 中转站：Claude、GPT、Gemini、DeepSeek 的 API 实付价和官方价逐条对比，%s 条报价，附可用率、延迟和模型检测。每个数字可追溯，不收任何被测渠道的钱。" % (st["confirmed"], format(st["quotes"], ","))
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "Sinan Compute", "alternateName": "司南·算力", "url": BASE + "/", "inLanguage": "zh-CN",
            "publisher": {"@type": "Organization", "name": "Sinan Lab", "alternateName": "司南实验室", "url": "https://sinanlab.com", "logo": BASE + "/brand/sinanlab-mark.png", "email": "hello@sinanlab.com",
                          # 同一机构在各平台的身份互相指认（AI 交叉核对品牌信息时用）
@@ -669,7 +671,7 @@ def build_index():
            "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": BASE + "/sites#q={search_term_string}"}, "query-input": "required name=search_term_string"}},
           {"@context": "https://schema.org", "@type": "Dataset", "name": "Sinan Compute 中转站实付价数据集", "description": desc, "url": BASE + "/method#data", "license": "https://creativecommons.org/licenses/by/4.0/",
            "creator": {"@type": "Organization", "name": "Sinan Lab"}, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": BASE + "/data_v2.json"}, {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": BASE + "/media.json"}], "dateModified": GEN_DATE}]
-    return shell("Sinan Compute · 司南·算力 —— 模型 API 中转站实付比价", desc, "/", body, active="home", page="index", scripts='<script src="/assets/earth.js?v=%s" defer></script>' % _asset_v(), jsonld=ld)
+    return shell("AI 中转站测评与比价：%s 家 API 中转站实付价实测 · 司南 Sinan Compute" % format(st["confirmed"], ","), desc, "/", body, active="home", page="index", scripts='<script src="/assets/earth.js?v=%s" defer></script>' % _asset_v(), jsonld=ld)
 
 # ------------------------------------------------------------------ 站点总表
 PROBE_TXT = {"consistent": "探针 · 计数一致 %d/%d", "divergent": "探针 · 计数与同模型其他渠道不一致 %d/%d", "no_consensus": "探针 · 已测 %d/%d，共识样本不足",
@@ -876,9 +878,9 @@ def build_vs_index():
     order = sorted(groups, key=lambda d: -len(groups[d]))
     blocks = "".join('<div class="card pad" style="margin-top:12px"><h3 style="font-size:15px;margin:0 0 8px"><a href="/s/%s">%s</a> <span class="faint" style="font-weight:400">%s</span></h3><div class="mlinks" style="border:0;padding:0">%s</div></div>' % (
         esc(d), esc(d), esc((by.get(d) or {}).get("name") or ""), "".join('<a href="%s">vs %s</a>' % (p, esc(o)) for o, p in sorted(groups[d]))) for d in order)
-    body = tpl(u"""<div class="rise" style="--i:0;margin-bottom:14px"><h1 style="font-size:24px">中转站对比</h1><p class="lead">{{n}} 组两两对比，只收大家常看、24 小时可达 ≥90%、注册未关闭、共同在卖的主流模型 ≥5 个的站。每组列出两站的充值比例、可达、注册状态和逐个模型的实付价。本站不做推荐。</p></div>{{blocks}}
+    body = tpl(u"""<div class="rise" style="--i:0;margin-bottom:14px"><h1 style="font-size:24px">AI 中转站两两对比</h1><p class="lead">{{n}} 组两两对比，只收大家常看、24 小时可达 ≥90%、注册未关闭、共同在卖的主流模型 ≥5 个的站。每组列出两站的充值比例、可达、注册状态和逐个模型的实付价。本站不做推荐。</p></div>{{blocks}}
 <script id="d" type="application/json">{{data}}</script>""", n=len(VS_PAGES), blocks=blocks, data=jsdata({"model_index": [{"id": m["id"], "name": m["name"]} for m in D["models"]]}))
-    return shell("中转站两两对比：%d 组实付价、可达与注册状态 · Sinan Compute" % len(VS_PAGES), "常看的中转站两两对比：共同在卖的主流模型逐个比实付价，附充值比例、24 小时可达与注册状态。只摆测量值，不做推荐。", "/vs", body, active="sites", page="vs", crumbs=[("中转站对比",)])
+    return shell("AI 中转站对比：%d 组 API 中转站价格、可用率两两比较 · 司南 Sinan Compute" % len(VS_PAGES), "常看的中转站两两对比：共同在卖的主流模型逐个比实付价，附充值比例、24 小时可达与注册状态。只摆测量值，不做推荐。", "/vs", body, active="sites", page="vs", crumbs=[("中转站对比",)])
 
 def build_sites():
     st = D["stats"]; C = st["clusters"]
@@ -896,7 +898,7 @@ def build_sites():
                        ('<span style="color:var(--good)">%d</span> / <span style="color:var(--crit)">%d</span>' % (s["ok_count"], s["un_count"])) if s["n_models"] and code != "held" else "—", up, ("%dms" % av["ttfb_p50"]) if av.get("ttfb_p50") else "—", esc(s["first_seen"])))
     filters = "".join('<button class="fchip" data-f="%s" aria-pressed="%s">%s</button>' % (k, "true" if k == "all" else "false", lbl) for k, lbl in
                       [("all", "全部"), ("near", "与公开价接近 %d" % C["near"]), ("cheap", "低于批量折扣 %d" % C["cheap"]), ("ultra", "超低价 %d" % C["ultra"]), ("high", "高于公开价 %d" % C["high"]), ("held", "计价方式待核 %d" % C["held"])])
-    body = tpl(u"""<div class="rise" style="--i:0;margin-bottom:14px"><h1 style="font-size:24px">中转站总表</h1><p class="lead">{{n}} 个经面板指纹确认的中转站。画像 = 该站主流模型的实付相对公开价的中位数（主流不足 3 个时用全部可比模型）；{{nq}} 个站定价接口未公开，暂无报价。</p></div>
+    body = tpl(u"""<div class="rise" style="--i:0;margin-bottom:14px"><h1 style="font-size:24px">AI 中转站大全</h1><p class="lead">{{n}} 个经面板指纹确认的中转站。画像 = 该站主流模型的实付相对公开价的中位数（主流不足 3 个时用全部可比模型）；{{nq}} 个站定价接口未公开，暂无报价。</p></div>
 <section class="card rise" style="--i:1"><div class="filters">{{filters}}<button class="fchip" id="tg" style="margin-left:auto" aria-pressed="false">也显示无报价的站</button></div>
 <div class="tablewrap"><table id="sitetbl"><thead><tr><th>站</th><th>价格画像</th><th class="num">在卖模型</th><th class="num">说得通 / 低于下限</th><th>24h 可达</th><th class="num">延迟 p50</th><th>首次收录</th></tr></thead><tbody>{{rows}}</tbody></table></div>
 <div class="tfoot"><span id="sitefoot"></span><span>画像口径与模型表一致：&lt;15% 超低价 · 15–40% 低于批量折扣 · 40–125% 与公开价接近 · ≥125% 高于公开价</span></div></section>
@@ -911,7 +913,7 @@ function mine(){fetch("/api/submit",{credentials:"include"}).then(function(r){re
 fetch("/api/me",{credentials:"include"}).then(function(r){return r.json();}).then(function(m){if(m&&m.user){g.style.display="none";f.style.display="";mine();}else{g.innerHTML='提交需要登录（用来防刷）。<a href="/login?return_to=/sites%23submit" style="color:var(--p-ink)">登录 →</a>';}}).catch(function(){g.textContent="暂时无法读取登录状态。";});
 document.getElementById("sub-go").addEventListener("click",function(){var v=document.getElementById("sub-dom").value.trim();if(!v)return;M.textContent="提交中…";fetch("/api/submit",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({domain:v})}).then(function(r){return r.json();}).then(function(j){if(j.ok){M.textContent=(j.duplicate?"这个站已经在队列里：":"已收到：")+j.domain+"，"+(ST[j.status]||j.status)+"。";document.getElementById("sub-dom").value="";mine();}else{M.textContent={bad_domain:"域名格式不对",too_many_requests:"今天提交太多了，明天再来",login_required:"请先登录"}[j.error]||"出错了";}}).catch(function(){M.textContent="网络错误，请重试。";});});})();</script></section>"""
     body = body + submit_card
-    return shell("中转站总表 · Sinan Compute", "%d 个经面板指纹确认的模型 API 中转站：价格画像、在卖模型数、24h 可达率、首次收录日期。" % st["confirmed"], "/sites", body, active="sites", page="sites", crumbs=[("中转站总表",)])
+    return shell("AI 中转站大全：%s 家 API 中转站价格、可用率、延迟一览 · 司南 Sinan Compute" % format(st["confirmed"], ","), "%d 家经面板指纹确认的 AI API 中转站总表：实付价画像、在卖模型数、24 小时可达率、延迟、首次收录日期。每天更新，可筛选，收录不收费。" % st["confirmed"], "/sites", body, active="sites", page="sites", crumbs=[("中转站总表",)])
 
 # ------------------------------------------------------------------ 站点页
 def build_site(s):
@@ -1033,6 +1035,10 @@ def build_site(s):
     sum_parts += [up_s, reg_s]
     summary_html = '<p class="lead rise" style="--i:0.5;margin:4px 0 14px">%s</p>' % "".join("<span>%s</span>" % esc(x) for x in sum_parts)
     qa = []
+    if s["n_models"] and not held:
+        fz = ceping.fails(s); miss = [ceping.GATES[i][1] for i in range(6) if fz[i]]
+        qa.append(("%s 这个中转站怎么样？" % dom, "按 %s 的测量，本站的六道测评门槛里它%s。%s本站只列测量值，不下结论；没过某一道不等于有问题。" % (
+            GEN_DATE, "全部通过" if not miss else "过了 %d 道，没过的是：%s" % (6 - len(miss), "、".join(miss)), ("主流模型的实付中位是参考价的 %s。" % pct(s["median"])) if s.get("median") is not None else "")))
     if ex:
         qa.append(("%s 卖哪些模型、实际多少钱？" % dom, "截至 %s，%s 有 %d 个模型有报价，直接按美元标价。以 %s 为例：每百万输出 $%s，是参考价的 %s。" % (GEN_DATE, dom, s["n_models"], ex["name"], fmt(ex["out"]), pct(ex["ratio"])) if s.get("usd_direct") else "截至 %s，%s 有 %d 个模型有报价。以 %s 为例：站方标价每百万输出 $%s（站内额度），按 %s 的充值比例和 %.2f 的汇率折算，实付 $%s，是参考价的 %s。" % (
             GEN_DATE, dom, s["n_models"], ex["name"], fmt(ex.get("nom_out")) if ex.get("nom_out") is not None else "—", price, D["fx"]["rate"], fmt(ex["out"]), pct(ex["ratio"]))))
@@ -1050,7 +1056,7 @@ def build_site(s):
         qa.append(("%s 现在能连上吗？" % dom, "过去 24 小时本站探测 %d 次，可达 %.0f%%%s。可达率只说明能不能连上，不代表模型质量。" % (av.get("n") or 0, av["uptime"], ("，首字节中位 %d 毫秒" % av["ttfb_p50"]) if av.get("ttfb_p50") else "")))
     qa.append(("%s 还能注册新账号吗？" % dom, {"open": "能。面板的注册接口显示开放（可能需要邮箱验证或人机验证）。", "closed": "不能。站方已关闭新用户注册，本站榜单不收录关闭注册的站。"}.get(reg, "未能判定：该站不是标准面板，或没有公开注册接口，请到站上确认。")))
     qa.append(("这些数据多久更新、怎么核对？", "面板价每天抓取一次，可达性每小时探测一次；本页每个价格都能在证据抽屉里对到抓取快照。本站不收被测渠道的钱，不给推荐。"))
-    faq_sec = '<section class="card pad rise" style="margin-top:16px;--i:3.7"><h2 class="sec">常见问题</h2><dl class="faq">%s</dl></section>' % "".join('<dt>%s</dt><dd>%s</dd>' % (esc(q), esc(a)) for q, a in qa)
+    faq_sec = '<section class="card pad rise" style="margin-top:16px;--i:3.7"><h2 class="sec">常见问题</h2><dl class="faq">%s</dl><p class="sub" style="margin-top:12px"><a href="/ceping" style="color:var(--p-ink)">看全部中转站测评 →</a></p></section>' % "".join('<dt>%s</dt><dd>%s</dd>' % (esc(q), esc(a)) for q, a in qa)
     site_ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]},
                {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "中转站总表", "item": BASE + "/sites"}, {"@type": "ListItem", "position": 2, "name": dom, "item": BASE + "/s/" + dom}]}]
     body = tpl(u"""<div class="sitehead rise" style="--i:0"><div><h1>{{domain}}<span class="nm">{{name}}</span></h1>{{summary}}</div><div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap">{{pic}}<button class="btn o watch" data-kind="site" data-key="{{domain}}">关注这个站</button><a class="btn p" href="/go/{{domain}}" target="_blank" rel="noopener nofollow">前往站点 ↗</a></div></div>
@@ -1065,7 +1071,8 @@ def build_site(s):
         data=jsdata({"site": {"domain": s["domain"], "held": held, "models": [{"name": r["name"], "raw": r["raw"], "out": r["out"], "call": r["call"], "sec": r["sec"], "ratio": r["ratio"], "band": r["band"], "floor_out": r.get("floor_out"), "floor_vendor": r.get("floor_vendor"), "sids": r["sids"], "probe": r.get("probe")} for r in s["models"]]},
                      "snaps": {k: v for k, v in D["snaps"].items() if any(int(k) in r["sids"] for r in s["models"])}, "label_help": D["label_help"], "fx": D["fx"],
                      "model_index": [{"id": m["id"], "name": m["name"]} for m in D["models"]]}))
-    title = "%s%s · Sinan Compute" % (s["domain"], (" · " + s["name"]) if s.get("name") else "")
+    who = "%s（%s）" % (s["domain"], s["name"]) if s.get("name") else s["domain"]
+    title = "%s%s中转站%s · 司南 Sinan Compute" % (who, "" if s.get("name") else " ", "测评：价格、可用率、延迟实测" if s["n_models"] else "：可用率、延迟与注册状态实测")
     desc = "%s%s：%s，在卖 %d 个模型%s，24h 可达 %s。中转站实付比价，每个数字带抓取快照。" % (s["domain"], ("（%s）" % s["name"]) if s.get("name") else "", cl["name"] if cl else "定价接口未公开", s["n_models"],
            ("（说得通 %d，低于成本下限 %d）" % (s["ok_count"], s["un_count"])) if (s["n_models"] and not held) else "", ("%.0f%%" % av["uptime"]) if av.get("uptime") is not None else "未探测")
     return shell(title, desc, "/s/" + s["domain"], body, active="sites", page="site", crumbs=[("中转站总表", "/sites"), (s["domain"],)], jsonld=site_ld)
@@ -1077,7 +1084,7 @@ def build_media():
     ssr = ""
     for mod, lbl in (("video", "视频"), ("image", "图像")):
         ssr += '<h3 style="margin-top:14px">%s</h3><ul>' % lbl + "".join('<li>%s：%s · %d 站 · %d 条报价</li>' % (esc(f.get("family") or f.get("vendor")), ("官方 $%.3f/%s" % (f["ref"]["price"], "秒" if mod == "video" else "张")) if f.get("ref") else "无官方参考价", f.get("n_sites", 0), f.get("n_rows", 0)) for f in MEDIA.get(mod, [])) + "</ul>"
-    body = tpl(u"""<div class="rise" style="--i:0;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end"><div><h1 style="font-size:24px">图像 · 视频账本</h1><p class="lead">中转站的图像 / 视频报价，与官方按张 / 按秒价放在一起。按厂商族分组，只主推每族最新两代；按次报价折成按秒的假设写在明面上。每条都写站方标价和计价分组，可以拿去站方页面逐条对。官方没有单一每张 / 每秒价的族只列报价、不出比率（GPT Image 按 token 计价、每张价随质量档变，列出官方各档作参照）。</p></div></div>
+    body = tpl(u"""<div class="rise" style="--i:0;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end"><div><h1 style="font-size:24px">图像 · 视频 API 中转站价格</h1><p class="lead">中转站的图像 / 视频报价，与官方按张 / 按秒价放在一起。按厂商族分组，只主推每族最新两代；按次报价折成按秒的假设写在明面上。每条都写站方标价和计价分组，可以拿去站方页面逐条对。官方没有单一每张 / 每秒价的族只列报价、不出比率（GPT Image 按 token 计价、每张价随质量档变，列出官方各档作参照）。</p></div></div>
 <div class="rise" style="--i:0.5;margin:0 0 12px"><div class="seg big" id="seg"><span class="ind"></span><button aria-pressed="true" data-m="video">视频生成 <span class="cnt"></span></button><button aria-pressed="false" data-m="image">图像生成 <span class="cnt"></span></button></div><span class="sub" style="margin-left:12px">图像：Nano Banana、GPT Image、Seedream、Qwen-Image、FLUX、Midjourney 等</span></div>
 <div class="sub" id="mediaasof" style="margin-bottom:8px">数据 {{asof}} · 视频 {{vs}} 站 {{vr}} 条 · 图像 {{is}} 站 {{ir}} 条</div>
 <div class="fams" id="fams"><noscript>{{ssr}}</noscript></div>
@@ -1085,7 +1092,7 @@ def build_media():
 <script id="d" type="application/json">{{data}}</script>""",
         asof=MEDIA["generated_at"][:16].replace("T", " "), vs=st.get("video_sites", 0), vr=st.get("video_rows", 0), **{"is": st.get("image_sites", 0)}, ir=st.get("image_rows", 0), ssr=ssr, disc=DISCLAIMER,
         data=jsdata({"fx": MEDIA["fx"], "snaps": {}, "label_help": D["label_help"], "model_index": [{"id": m["id"], "name": m["name"]} for m in D["models"]]}))
-    return shell("图像 · 视频账本 · Sinan Compute", "Seedance、Veo、Kling、Hailuo 等图像与视频模型在中转站的按秒 / 按张实付价，与官方价放一起比。", "/media", body, active="media", page="media", crumbs=[("图像 · 视频",)])
+    return shell("AI 视频、图像 API 中转站价格对比：Seedance、Veo、Kling 实付价 · 司南 Sinan Compute", "Seedance、Veo、Kling、Hailuo 等图像与视频模型在各家 API 中转站的按秒 / 按张实付价，与官方价放一起比，每天更新。", "/media", body, active="media", page="media", crumbs=[("图像 · 视频",)])
 
 # ------------------------------------------------------------------ 方法论
 def build_method():
@@ -1099,7 +1106,7 @@ def build_method():
 <li><a href="/go_links.json">go_links.json</a> —— 出站链接表（含推广参数字段，当前全部为空）</li></ul>
 <p>快照正文按 sha256 存对象存储，不公开下载；需要核对某条快照请写邮件到 hello@sinanlab.com 并附快照编号。</p>""" % (D["generated_at"][:16].replace("T", " "), st["confirmed"])
     body = '<div class="rise" style="--i:0;margin-bottom:14px"><h1 style="font-size:24px">口径与定义</h1><p class="lead">每个数字是什么意思、怎么换算、我们不下哪些结论，以及可以拿走的公开数据。</p></div><section class="card pad prose rise" style="--i:1">%s%s</section><script id="d" type="application/json">%s</script>' % (html_, data, jsdata({"model_index": [{"id": m["id"], "name": m["name"]} for m in D["models"]]}))
-    return shell("口径与定义 · Sinan Compute", "Sinan Compute 的数据来源、实付换算、成本下限分档、措辞规则与原始数据下载。", "/method", body, active="method", page="method", crumbs=[("口径与定义",)])
+    return shell("中转站测评口径：实付价、可用率、检测怎么算 · 司南 Sinan Compute", "Sinan Compute 的数据来源、实付换算、成本下限分档、措辞规则与原始数据下载。", "/method", body, active="method", page="method", crumbs=[("口径与定义",)])
 
 def build_me():
     body = '<div class="rise" style="--i:0;margin-bottom:14px"><h1 style="font-size:24px">我的</h1><p class="lead">关注的站和模型、提醒设置。数据本身对所有人公开，这里只放你自己的东西。</p></div><div class="grid2" style="margin-top:0"><section class="card pad melist rise" id="melist" style="--i:1"><div class="callout">正在读取…</div></section><section class="card pad rise" style="--i:2"><h2 class="sec">提醒</h2><p class="lead">关注的站或模型价格变了、可达率掉了、探针结果变了，发邮件告诉你；每周一封周报。只发有变化的，随时关掉。</p><div id="alerts" class="callout" style="margin-top:12px">正在读取…</div><div class="callout" style="margin-top:12px">我们不存密码；邮箱只用于提醒，查找用哈希；不放追踪脚本。<a href="https://sinanlab.com/privacy" style="color:var(--p-ink)">隐私政策</a></div></section></div><script id="d" type="application/json">%s</script>' % jsdata({"model_index": [{"id": m["id"], "name": m["name"]} for m in D["models"]]})
@@ -1130,6 +1137,8 @@ def _llms_today():
         if not live: continue
         med = sorted(r["ratio"] for r in live)[len(live) // 2]
         out.append("- %s：%d 个中转站有报价，实付中位为参考价（%s $%s / 百万输出）的 %s。%s/m/%s" % (m["name"], m["n_relay"], m["floor"]["vendor"], fmt(m["floor"]["out"]), pct(med), BASE, m["id"]))
+    F_, P_ = ceping.funnel(D["sites"])
+    out.append("- 中转站测评：%d 个站里，六道门槛（公开报价、计价方式清楚、主流模型够比、价格在参考价 40%%–125%%、24 小时可达 99%%、注册开放）全过的有 %d 个；按主流模型实付中位从低到高，前五是 %s。这是测量顺序，不构成推荐。%s/ceping" % (F_[0], F_[-1], "、".join("%s（%s）" % (x["domain"], pct(x["median"])) for x in P_[:5]), BASE))
     out += ["", "## 常见问题去哪看",
             "- 「某个模型的 API 在中转站多少钱」：%s/m/<model_id>（每页第一句是带日期的结论）" % BASE,
             "- 「某个中转站怎么样、实际多少钱、能不能注册」：%s/s/<域名>（第一句是结论，页尾有问答）" % BASE,
@@ -1154,6 +1163,7 @@ def _llms_head():
 - 图像/视频：按秒 / 按张，与官方价比；按次报价按公开默认时长折算
 
 ## 页面
+- 中转站测评（全部收录的站按六道公开门槛逐层筛，每天更新）：%s/ceping ；按模型：%s/ceping/claude 、/gpt 、/gemini 、/deepseek
 - 模型账本（交互）：%s/
 - 模型页（每模型一页）：%s/m/<model_id>，如 %s/m/deepseek-v4-pro
 - 中转站总表：%s/sites ；站点页：%s/s/<域名>
@@ -1170,7 +1180,7 @@ def _llms_head():
 
 ## 引用规则
 引用本站数字时请带上日期（%s）与"此为算术比值，不构成对该渠道的任何指控"的说明。联系 hello@sinanlab.com
-""" % (st["confirmed"], format(st["quotes"], ","), BASE, BASE, BASE, BASE, BASE, BASE, BASE, BASE, st["confirmed"], BASE, BASE, BASE, GEN_DATE)
+""" % (st["confirmed"], format(st["quotes"], ","), BASE, BASE, BASE, BASE, BASE, BASE, BASE, BASE, BASE, BASE, st["confirmed"], BASE, BASE, BASE, GEN_DATE)
 
 def official_table_html(ot):
     """GPT Image 官方每张价（按质量档 × 尺寸，官方计算器同一公式；adapters/openai_image.py）。"""
@@ -1346,7 +1356,7 @@ def supply_board():
         probe = ("一致 %d · 不一致 %d" % (x["cons"], x["div"])) if (x["cons"] or x["div"]) else "探针待 Key"
         lis.append('<li%s><span class="no">%02d</span><span class="who"><a href="/m/%s">%s</a><small>%s · 市场中位 $%s/M（官方价的 %d%%）· 7 天 %s · %s</small></span>%s<span class="bar" aria-hidden="true"><i style="width:%d%%"></i></span><span class="val">%d<small>个站在卖</small></span></li>'
                    % (' class="top"' if i < 3 else "", i + 1, esc(x["id"]), esc(x["name"]), TZ.get(x["tier"], ""), fmt(x["median"]), round(x["ratio"] * 100), d7, probe, mv, max(2, int(100 * x["n"] / rows[0]["n"])), x["n"]))
-    html = board("模型供给榜", "被最多中转站上架的模型：站数 = 该模型有有效报价的站；这是供给侧的市场份额，和需求侧的用量份额是两回事。站数变化与上周比；市场中位价变化按 7 天；一致性只对我们有 Key 的站", '<ol class="rk">%s</ol>' % "".join(lis), 0.5)
+    html = board("模型供给榜", "被最多中转站上架的模型：站数 = 该模型有有效报价的站；这是供给侧的市场份额，和需求侧的用量份额是两回事。站数变化与上周比；市场中位价变化按 7 天；一致性只对我们有 Key 的站", '<ol class="rk sup">%s</ol>' % "".join(lis), 0.5)
     return html, rows
 
 def build_rank(R, all_weeks, path="/rank"):
@@ -1357,7 +1367,7 @@ def build_rank(R, all_weeks, path="/rank"):
         return {x["domain"]: i + 1 for i, x in enumerate(PR[key])}
     seo = rank_metadata(R, path)
     title = seo["title"]; desc = seo["description"]
-    head = u"""<div class="rkhead rise" style="--i:0"><div class="eyebrow">司南榜 · 测量榜单 · 每周一出刊</div><h1>司南榜 · %s</h1><p class="lead">过去 7 天的测量结果。每张榜只回答一个可测量的问题，按测量值排序，不含任何商业变量，不构成推荐。名次带样本量与门槛，能复算。<b>已关闭新用户注册的站不进任何榜单</b>（每日探测注册接口）。</p>
+    head = u"""<div class="rkhead rise" style="--i:0"><div class="eyebrow">司南榜 · 测量榜单 · 每周一出刊</div><h1>中转站排行榜 · 司南榜 %s</h1><p class="lead">过去 7 天的测量结果。每张榜只回答一个可测量的问题，按测量值排序，不含任何商业变量，不构成推荐。名次带样本量与门槛，能复算。<b>已关闭新用户注册的站不进任何榜单</b>（每日探测注册接口）。</p>
 <div class="meta"><span><b>%d</b>已确认中转站</span><span><b>%s</b>实付报价</span><span><b>%d</b>进入榜单门槛的站</span><span><b>%s</b>数据日期</span><span><b>%s</b>上期</span></div><p class="sub" style="margin-top:10px">出刊：每周一北京时间早间，7 天窗口到周日为止；名次旁的 <span class="mv up">↑</span><span class="mv down">↓</span><span class="mv new">新</span> 是与上一期同一张榜的位次比较。口径见 <a href="/method">口径与定义</a>；本期 JSON：<a href="/rank/%s.json">%s.json</a>。</p></div>""" % (wk, R["n_sites"], format(R["n_quotes"] or st["quotes"], ","), R["eligible_uptime"], R["date"], (PR or {}).get("week") or "—", esc(wk), esc(wk))
     b_supply, _ = supply_board()
     fast = R["fast"]; b_fast = board("响应榜", "可达率 ≥99% 的站里首字节延迟 p50 最低（美国西部探测节点，≥24 次探测）",
@@ -1615,7 +1625,7 @@ def build_survival():
 <section class="card pad rise" style="--i:3;margin-top:18px"><h2 class="sec">消失与恢复记录</h2>{{ev}}</section>
 <section class="card pad rise" style="--i:4;margin-top:18px"><h2 class="sec">口径</h2><p class="lead" style="margin-top:4px">{{defn}} 域名年龄取注册局 RDAP 公开记录的注册日期；没有 RDAP 的后缀（如 .cn）退回证书透明度日志里该域名的首张证书日期，会比真实注册日期晚。每个站点页有一张"存续信号"卡，列出该站的这些特征。我们不把这些特征加权成分数，因为权重就是观点。</p></section>
 <script id="d" type="application/json">{{data}}</script>""", pledge=PLEDGE, sites=ch.get("sites", D["stats"]["confirmed"]), dead=ch.get("dead_this_month", 0), rev=ch.get("revived_this_month", 0), age=SV.get("age_coverage", 0), parts="".join(parts), ev=ev_html, defn=esc(SV.get("definition") or ""), data=jsdata(LIGHT_INDEX()))
-    return shell("站点存续 · 中转站消失的历史基率 · Sinan Compute", "记录消失的中转站与消失前可测的特征，给出按特征分桶的历史基率。不预测、不指控。", "/survival", body, active="life", page="life", crumbs=[("站点存续",)])
+    return shell("中转站会关站吗？消失的 AI 中转站记录与历史比例 · 司南 Sinan Compute", "每天探测全部收录的 AI 中转站，记录哪些已经连不上，并按域名年龄、后缀、注册状态统计消失的历史比例。不预测、不指控。", "/survival", body, active="life", page="life", crumbs=[("站点存续",)])
 
 def build_governance():
     gp = os.path.join(ROOT, "docs", "INDEX-GOVERNANCE.md")
@@ -1915,12 +1925,12 @@ fetch("/api/me",{credentials:"include"}).then(function(r){return r.json();}).cat
  document.getElementById("ck-report").addEventListener("click",function(){report(false);});
  document.getElementById("ck-base").addEventListener("change",function(){var b=this.value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");var c=(D0.crowd||{})[b];document.getElementById("ck-crowd").innerHTML=c?("这个站已有众测 "+c.n+" 次（来自 "+c.srcs+" 个来源）：一致 "+c.consistent+" · 含前缀 "+c.prefix+" · 不一致 "+c.divergent+" · 失败 "+c.failed+"。<a href=\"/s/"+b+"\">站点页 →</a>"):(b?"这个站还没有众测结果，你会是第一个。":"");});
 });})();</script>""", poll=POLL_BOX, data=jsdata({"models": [{"id": m["id"], "name": m["name"]} for m in D["models"] if m["is_latest"]], "crowd": D.get("crowd_sites") or {}}))
-    return shell("测试模型真伪 · 众测 · Sinan Compute", "用你自己的 Key 在浏览器里测一个中转站：8 条固定探针，比对 token 计数、回显模型名与延迟。Key 不上传；结果匿名回流到众测池。", "/check", body, active="check", page="check", crumbs=[("测试模型真伪",)])
+    return shell("中转站检测工具：用自己的 Key 测 API 中转站模型真伪 · 司南 Sinan Compute", "免费的 AI 中转站检测工具，在浏览器里用自己的 Key 测：8 条固定探针，比对 token 计数、回显模型名与延迟。Key 不上传；结果匿名回流到众测池。", "/check", body, active="check", page="check", crumbs=[("测试模型真伪",)])
 
 def build_weekly_index(all_weeks):
     rows = "".join('<tr><td><a class="name" href="/weekly/%s">%s</a></td><td>%s – %s</td><td class="num">%d</td><td class="num">%d</td></tr>' % (esc(w["week"]), esc(w["week"]), min(w["days"]), max(w["days"]), len(w["changes"]), sum(len(v) for v in w["new_sites"].values())) for w in all_weeks)
     body = '<div class="rise" style="--i:0;margin-bottom:14px"><h1 style="font-size:24px">中转站价格周报</h1><p class="lead">每周自动生成：价格变动、新收录、每个模型本周说得通的最低实付。订阅 <a href="/feed.xml" style="color:var(--p-ink)">RSS</a> 每天收变动。</p></div><section class="card rise"><div class="tablewrap"><table><thead><tr><th>周</th><th>日期</th><th class="num">变价</th><th class="num">新收录</th></tr></thead><tbody>%s</tbody></table></div></section><script id="d" type="application/json">%s</script>' % (rows or '<tr><td class="dim">尚无</td></tr>', jsdata({"model_index": [{"id": x["id"], "name": x["name"]} for x in D["models"]]}))
-    return shell("中转站价格周报 · Sinan Compute", "每周自动生成的模型 API 中转站价格变动周报。", "/weekly", body, active="home", page="weekly", crumbs=[("价格周报",)])
+    return shell("AI 中转站价格周报：每周涨价、降价与新收录 · 司南 Sinan Compute", "每周一份 AI API 中转站价格变动记录：谁涨价、谁降价、新收录了哪些站，附每个主流模型本周说得通的最低实付。", "/weekly", body, active="home", page="weekly", crumbs=[("价格周报",)])
 
 def badge_svg(s):
     av = s.get("avail") or {}; cl = s.get("cluster")
@@ -1962,6 +1972,9 @@ def main():
     os.makedirs(os.path.join(DIST, "s")); os.makedirs(os.path.join(DIST, "assets"))
     W = lambda rel, s: io.open(os.path.join(DIST, rel), "w", encoding="utf-8").write(s)
     W("assets/app.css", CSS); W("assets/app.js", APP_JS); W("assets/earth.js", EARTH_JS)
+    kit_ = {k_: globals()[k_] for k_ in ("shell", "tpl", "fmt", "board", "rank_rows", "relbar", "cite_block", "BASE", "GEN_DATE", "jsdata", "LIGHT_INDEX")}
+    W("ceping.html", ceping.build(D, kit_)); os.makedirs(os.path.join(DIST, "ceping"), exist_ok=True)
+    for v_, l_, _ in ceping.families(D): W("ceping/%s.html" % l_.lower(), ceping.build_family(D, kit_, v_))
     W("index.html", build_index()); W("sites.html", build_sites()); W("me.html", build_me());
     os.makedirs(os.path.join(DIST, "m"), exist_ok=True); os.makedirs(os.path.join(DIST, "vs"), exist_ok=True)
     plan_vs()   # 先算对比页，站点页要链过去
@@ -2054,7 +2067,7 @@ def main():
     # 搜索框的站名索引（2034 站约 78 KB）：以前内联在每一页，现在单独一个文件，第一次点搜索框时才取（2026-10-14）
     W("assets/site_index.json", jsdata([{"d": s_["domain"], "n": s_["name"]} for s_ in D["sites"]]))
     W("robots.txt", "User-agent: *\nAllow: /\nDisallow: /snap/\nSitemap: %s/sitemap.xml\n" % BASE)
-    urls = [("/", "daily"), ("/sites", "daily"), ("/media", "daily"), ("/method", "weekly"), ("/weekly", "weekly"), ("/rank", "weekly"), ("/price-index", "daily"), ("/gpu", "daily"), ("/report", "weekly"), ("/press", "monthly"), ("/verify", "monthly"), ("/api-docs", "weekly"), ("/corrections", "weekly"), ("/survival", "daily"), ("/governance", "monthly")] + [("/report/%s" % r_["month"], "weekly") for r_ in load_reports()] + [("/rank/%s" % w_, "weekly") for w_ in load_rank_weeks()] + [("/m/%s" % m["id"], "daily") for m in D["models"]] + ([("/media/%s" % f["family"], "daily") for mod in ("video", "image") for f in MEDIA.get(mod, []) if f.get("n_rows")] if MEDIA else []) + [("/weekly/%s" % w["week"], "weekly") for w in load_weeks()] + [("/s/%s" % s["domain"], "daily") for s in D["sites"]] + [("/vs", "daily")] + [(p_, "daily") for p_, _, _ in VS_PAGES]
+    urls = [("/", "daily"), ("/ceping", "daily")] + [("/ceping/" + l_.lower(), "daily") for _, l_, _ in ceping.families(D)] + [("/sites", "daily"), ("/media", "daily"), ("/method", "weekly"), ("/weekly", "weekly"), ("/rank", "weekly"), ("/price-index", "daily"), ("/gpu", "daily"), ("/report", "weekly"), ("/press", "monthly"), ("/verify", "monthly"), ("/api-docs", "weekly"), ("/corrections", "weekly"), ("/survival", "daily"), ("/governance", "monthly")] + [("/report/%s" % r_["month"], "weekly") for r_ in load_reports()] + [("/rank/%s" % w_, "weekly") for w_ in load_rank_weeks()] + [("/m/%s" % m["id"], "daily") for m in D["models"]] + ([("/media/%s" % f["family"], "daily") for mod in ("video", "image") for f in MEDIA.get(mod, []) if f.get("n_rows")] if MEDIA else []) + [("/weekly/%s" % w["week"], "weekly") for w in load_weeks()] + [("/s/%s" % s["domain"], "daily") for s in D["sites"]] + [("/vs", "daily")] + [(p_, "daily") for p_, _, _ in VS_PAGES]
     W("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join('  <url><loc>%s%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq></url>\n' % (BASE, u, GEN_DATE, c) for u, c in urls) + "</urlset>\n")
     W("favicon.svg", FAVICON)
     W("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/assets/*\n  Cache-Control: public, max-age=604800\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=2592000\n/badge/*\n  Cache-Control: public, max-age=900, must-revalidate\n/snap/*\n  X-Robots-Tag: noindex\n  Content-Type: text/plain; charset=utf-8\n")

@@ -36,8 +36,8 @@ def rank_metadata(rank, path="/rank"):
     if path not in ("/rank", "/rank/" + week):
         raise ValueError("Rank URL does not match its edition")
     url = BASE + path
-    title = "司南榜 %s · 中转站价格与响应测量 · Sinan Compute" % week
-    description = "%s 期司南榜，数据日期 %s。查看中转站响应、价格、可达率与模型覆盖榜，附样本门槛和口径说明。按测量值排序，不构成推荐。" % (week, rank["date"])
+    title = "中转站排行榜 %s：AI API 中转站价格、速度、可用率排名 · 司南榜" % week
+    description = "AI 中转站排行榜 %s 期，数据日期 %s。看 API 中转站的价格、响应速度、可用率和模型数量排名，附样本门槛和口径说明。按测量值排序，不构成推荐。" % (week, rank["date"])
     alt = "司南榜 %s 分享图：数据日期 %s、中转站与报价数量、进入榜单门槛的站数。" % (week, rank["date"])
     lists = []
 
