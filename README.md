@@ -10,44 +10,44 @@ Daily measured reviews of AI API relay sites: effective price, uptime and latenc
 [![司南 Token 价格指数](https://compute.sinanlab.com/badge/price-index.svg)](https://compute.sinanlab.com/price-index)
 
 <!-- ceping:start -->
-## 中转站测评（2026-12-30，每天自动更新）
+## 中转站测评（2026-12-31，每天自动更新）
 
-收录 **2,465** 家 AI API 中转站，按六道公开门槛逐层筛：
+收录 **2,470** 家 AI API 中转站，按六道公开门槛逐层筛：
 
 | 门槛 | 过了的站 |
 |---|---:|
-| 全部收录 | 2,465 |
-| 有公开报价（定价接口能读到，不用登录） | 738 |
-| 计价方式清楚（充值比例和倍率能换算成实付） | 702 |
-| 主流模型够比（至少 8 个主流模型能和参考价比） | 554 |
-| 价格说得通（实付中位在参考价的 40%–125%） | 71 |
-| 24 小时可达 99%（过去 24 小时的探测里至少 99% 能连上） | 52 |
-| 新用户能注册（注册页开放，不用邀请码） | 41 |
+| 全部收录 | 2,470 |
+| 有公开报价（定价接口能读到，不用登录） | 727 |
+| 计价方式清楚（充值比例和倍率能换算成实付） | 693 |
+| 主流模型够比（至少 8 个主流模型能和参考价比） | 532 |
+| 价格说得通（实付中位在参考价的 40%–125%） | 69 |
+| 24 小时可达 99%（过去 24 小时的探测里至少 99% 能连上） | 49 |
+| 新用户能注册（注册页开放，不用邀请码） | 38 |
 
-六道全过的 41 家里，按主流模型实付中位从低到高排前 20。这是测量顺序，不构成推荐；没过门槛也不等于有问题。
+六道全过的 38 家里，按主流模型实付中位从低到高排前 20。这是测量顺序，不构成推荐；没过门槛也不等于有问题。
 
 | 中转站 | 实付是参考价的 | 在卖模型 | 24 小时可达 | 延迟 p50 |
 |---|---:|---:|---:|---:|
-| [apidock.ai](https://compute.sinanlab.com/s/apidock.ai) APIDOCK | 41% | 23 | 100% | 1461 ms |
-| [api.qfgapi.com](https://compute.sinanlab.com/s/api.qfgapi.com) 清风阁API | 45% | 56 | 100% | 2122 ms |
-| [aigcbest.top](https://compute.sinanlab.com/s/aigcbest.top) 钱多多 API | 52% | 634 | 100% | 1579 ms |
-| [fastsubs.org](https://compute.sinanlab.com/s/fastsubs.org) FastSubs | 55% | 40 | 100% | 2089 ms |
-| [jiandanapi.com](https://compute.sinanlab.com/s/jiandanapi.com) 简单API | 55% | 55 | 100% | 1463 ms |
-| [tokhubs.com](https://compute.sinanlab.com/s/tokhubs.com) TokHubs Nexus | 58% | 52 | 100% | 1736 ms |
-| [runapi.co](https://compute.sinanlab.com/s/runapi.co) Run API | 60% | 163 | 100% | 1645 ms |
-| [runapi.host](https://compute.sinanlab.com/s/runapi.host) Run API | 60% | 163 | 100% | 1364 ms |
-| [lcxbot.com](https://compute.sinanlab.com/s/lcxbot.com) LCX AI API | 61% | 50 | 100% | 1696 ms |
-| [taijiai.online](https://compute.sinanlab.com/s/taijiai.online) Bob API | 64% | 19 | 100% | 1371 ms |
-| [yizhinengai.com](https://compute.sinanlab.com/s/yizhinengai.com) 宜智 AI | 76% | 18 | 100% | 1417 ms |
-| [zfj.ai](https://compute.sinanlab.com/s/zfj.ai) ZFJ AI | 78% | 16 | 100% | 2012 ms |
-| [feiyuai.icu](https://compute.sinanlab.com/s/feiyuai.icu) New API | 82% | 28 | 100% | 1311 ms |
-| [tempools.com](https://compute.sinanlab.com/s/tempools.com) TokenByte | 87% | 79 | 100% | 1931 ms |
-| [openai-labs.com](https://compute.sinanlab.com/s/openai-labs.com) Ai实验室 | 90% | 132 | 100% | 1503 ms |
-| [tokex.vip](https://compute.sinanlab.com/s/tokex.vip) Tokex | 92% | 14 | 100% | 1719 ms |
-| [zen-ai.top](https://compute.sinanlab.com/s/zen-ai.top) | 92% | 146 | 100% | 2478 ms |
-| [codaya.ai](https://compute.sinanlab.com/s/codaya.ai) Codaya | 96% | 47 | 100% | 1589 ms |
-| [clawrouter.com](https://compute.sinanlab.com/s/clawrouter.com) ClawRouter | 98% | 79 | 100% | 1369 ms |
-| [crownapi.org](https://compute.sinanlab.com/s/crownapi.org) 皇冠模型站 | 100% | 18 | 100% | 1332 ms |
+| [apidock.ai](https://compute.sinanlab.com/s/apidock.ai) APIDOCK | 41% | 21 | 100% | 1529 ms |
+| [qweapi.com](https://compute.sinanlab.com/s/qweapi.com) QweApi | 49% | 53 | 100% | 1667 ms |
+| [aigcbest.top](https://compute.sinanlab.com/s/aigcbest.top) 钱多多 API | 52% | 634 | 100% | 1707 ms |
+| [jiandanapi.com](https://compute.sinanlab.com/s/jiandanapi.com) 简单API | 55% | 55 | 100% | 1394 ms |
+| [runapi.co](https://compute.sinanlab.com/s/runapi.co) Run API | 61% | 163 | 100% | 1845 ms |
+| [runapi.host](https://compute.sinanlab.com/s/runapi.host) Run API | 61% | 163 | 100% | 1476 ms |
+| [taijiai.online](https://compute.sinanlab.com/s/taijiai.online) Bob API | 64% | 19 | 100% | 1419 ms |
+| [tokhubs.com](https://compute.sinanlab.com/s/tokhubs.com) TokHubs Nexus | 66% | 52 | 100% | 1825 ms |
+| [api.baby](https://compute.sinanlab.com/s/api.baby) API Baby | 66% | 32 | 100% | 1602 ms |
+| [zfj.ai](https://compute.sinanlab.com/s/zfj.ai) ZFJ AI | 78% | 16 | 100% | 2097 ms |
+| [tempools.com](https://compute.sinanlab.com/s/tempools.com) TokenByte | 87% | 79 | 100% | 1829 ms |
+| [openai-labs.com](https://compute.sinanlab.com/s/openai-labs.com) Ai实验室 | 90% | 138 | 100% | 1612 ms |
+| [zen-ai.top](https://compute.sinanlab.com/s/zen-ai.top) | 95% | 146 | 100% | 2694 ms |
+| [pqh.ai](https://compute.sinanlab.com/s/pqh.ai) PQH | 98% | 66 | 100% | 1366 ms |
+| [clawrouter.com](https://compute.sinanlab.com/s/clawrouter.com) ClawRouter | 98% | 79 | 100% | 1613 ms |
+| [codaya.ai](https://compute.sinanlab.com/s/codaya.ai) Codaya | 100% | 47 | 100% | 1779 ms |
+| [crownapi.org](https://compute.sinanlab.com/s/crownapi.org) 皇冠模型站 | 100% | 18 | 100% | 1268 ms |
+| [cherryin.net](https://compute.sinanlab.com/s/cherryin.net) CherryIN | 101% | 115 | 100% | 2212 ms |
+| [flowbarai.com](https://compute.sinanlab.com/s/flowbarai.com) FlowBarAI | 104% | 126 | 100% | 1458 ms |
+| [crazyrouter.com](https://compute.sinanlab.com/s/crazyrouter.com) Crazyrouter | 105% | 135 | 100% | 1922 ms |
 
 完整名单和可开关的门槛：[中转站测评](https://compute.sinanlab.com/ceping)。按模型看：[Claude 中转站](https://compute.sinanlab.com/ceping/claude)、[GPT 中转站](https://compute.sinanlab.com/ceping/gpt)、[Gemini 中转站](https://compute.sinanlab.com/ceping/gemini)、[DeepSeek 中转站](https://compute.sinanlab.com/ceping/deepseek)、[GLM 中转站](https://compute.sinanlab.com/ceping/glm)、[Grok 中转站](https://compute.sinanlab.com/ceping/grok)、[Qwen 中转站](https://compute.sinanlab.com/ceping/qwen)、[MiniMax 中转站](https://compute.sinanlab.com/ceping/minimax)。
 <!-- ceping:end -->
